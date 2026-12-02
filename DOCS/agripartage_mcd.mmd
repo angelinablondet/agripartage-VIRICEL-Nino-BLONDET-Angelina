@@ -1,0 +1,90 @@
+---
+title: AgriPartage — MCD (Merise)
+---
+flowchart TB
+
+    %% ---- Facturation ----
+        FACTURE["<b>FACTURE</b><hr><u><b>numFacture</b></u><br>dateEmission<br>statutFacture"]:::fac
+        a_adresser(["<b>ADRESSER</b>"]):::a_fac
+        a_regrouper(["<b>REGROUPER</b>"]):::a_fac
+        a_refacturer(["<b>REFACTURER</b>"]):::a_fac
+
+    %% ---- Réservations & utilisation ----
+        RESERVATION["<b>RESERVATION</b><hr><u><b>numReservation</b></u><br>dateHeureDemande<br>dateHeureDebut<br>dateHeureFin<br>statutReservation<br>heuresHorsQuota"]:::usa
+        BON_TRAVAIL["<b>BON_TRAVAIL</b><hr><u><b>numBon</b></u><br>dateBon<br>quantite<br>commune<br>observations<br>compteurDepart<br>compteurRetour<br>heuresChauffeur"]:::usa
+        a_demander(["<b>DEMANDER</b>"]):::a_usa
+        a_reserver(["<b>RÉSERVER</b>"]):::a_usa
+        a_imputer(["<b>IMPUTER</b>"]):::a_usa
+        a_realiser(["<b>RÉALISER</b>"]):::a_usa
+        a_utiliser(["<b>UTILISER</b>"]):::a_usa
+        a_remplir(["<b>REMPLIR</b>"]):::a_usa
+        a_conduire(["<b>CONDUIRE</b>"]):::a_usa
+
+    %% ---- Adhérents ----
+        EXPLOITATION["<b>EXPLOITATION</b><hr><u><b>siret</b></u><br>raisonSociale<br>formeJuridique<br>adresse<br>dateAdhesion<br>nbPartsSociales"]:::adh
+        AGRICULTEUR["<b>AGRICULTEUR</b><hr><u><b>idAgriculteur</b></u><br>nom<br>prenom<br>telephonePortable<br>email"]:::adh
+        QUOTA_ANNUEL["<b>QUOTA_ANNUEL</b><hr><u><b>idQuota</b></u><br>annee<br>heuresPrevues"]:::adh
+        a_appart(["<b>APPARTENIR</b>"]):::a_adh
+        a_repr(["<b>REPRÉSENTER</b>"]):::a_adh
+        a_prevoir(["<b>PRÉVOIR</b>"]):::a_adh
+        a_porterq(["<b>PORTER SUR</b>"]):::a_adh
+
+    %% ---- Atelier ----
+        SALARIE["<b>SALARIE</b><hr><u><b>matricule</b></u><br>nom<br>prenom<br>dateEmbauche<br>poste<br>tauxHoraire"]:::ate
+        INTERVENTION["<b>INTERVENTION</b><hr><u><b>numIntervention</b></u><br>dateIntervention<br>typeIntervention<br>dureeHeures<br>description<br>montantFranchise"]:::ate
+        PIECE["<b>PIECE</b><hr><u><b>refFournisseur</b></u><br>libelle<br>prixUnitaire<br>quantiteStock"]:::ate
+        a_concerner(["<b>CONCERNER</b>"]):::a_ate
+        a_effectuer(["<b>EFFECTUER</b>"]):::a_ate
+        a_provoquer(["<b>PROVOQUER</b>"]):::a_ate
+        a_consommer(["<b>CONSOMMER</b><br><i>quantite</i>"]):::a_ate
+
+    %% ---- Matériel & tarifs ----
+        MATERIEL["<b>MATERIEL</b><hr><u><b>numInventaire</b></u><br>designation<br>marque<br>modele<br>dateAchat<br>prixAchat<br>etat"]:::mat
+        AUTOMOTEUR["<b>AUTOMOTEUR</b><hr>puissanceCh<br>compteurHoraire<br>immatriculation"]:::mat
+        OUTIL_ATTELE["<b>OUTIL_ATTELE</b><hr>largeurTravail<br>puissanceMiniTracteur"]:::mat
+        CATEGORIE["<b>CATEGORIE</b><hr><u><b>idCategorie</b></u><br>libelle<br>uniteFacturation"]:::mat
+        TARIF["<b>TARIF</b><hr><u><b>idTarif</b></u><br>annee<br>prixUnitaireHT<br>tauxMajoration"]:::mat
+        a_suivre(["<b>SUIVRE</b>"]):::a_mat
+        a_classer(["<b>CLASSER</b>"]):::a_mat
+        a_tarifer(["<b>TARIFER</b>"]):::a_mat
+        XT{{"XT"}}:::mat
+
+    %% Spécialisation : MATERIEL = AUTOMOTEUR | OUTIL_ATTELE (exclusive + totale)
+    MATERIEL === XT
+    XT === AUTOMOTEUR
+    XT === OUTIL_ATTELE
+
+    %% Associations (la cardinalité est celle de l'entité)
+    EXPLOITATION ---|"1,n"| a_appart ---|"1,1"| AGRICULTEUR
+    EXPLOITATION ---|"1,1"| a_repr ---|"0,1"| AGRICULTEUR
+    EXPLOITATION ---|"0,n"| a_prevoir ---|"1,1"| QUOTA_ANNUEL
+    CATEGORIE ---|"0,n"| a_porterq ---|"1,1"| QUOTA_ANNUEL
+    AGRICULTEUR ---|"0,n"| a_suivre ---|"1,1"| MATERIEL
+    CATEGORIE ---|"0,n"| a_classer ---|"1,1"| MATERIEL
+    CATEGORIE ---|"1,n"| a_tarifer ---|"1,1"| TARIF
+    AGRICULTEUR ---|"0,n"| a_demander ---|"1,1"| RESERVATION
+    MATERIEL ---|"0,n"| a_reserver ---|"1,1"| RESERVATION
+    QUOTA_ANNUEL ---|"0,n"| a_imputer ---|"0,1"| RESERVATION
+    RESERVATION ---|"0,n"| a_realiser ---|"0,1"| BON_TRAVAIL
+    MATERIEL ---|"0,n"| a_utiliser ---|"1,1"| BON_TRAVAIL
+    AGRICULTEUR ---|"0,n"| a_remplir ---|"1,1"| BON_TRAVAIL
+    SALARIE ---|"0,n"| a_conduire ---|"0,1"| BON_TRAVAIL
+    MATERIEL ---|"0,n"| a_concerner ---|"1,1"| INTERVENTION
+    SALARIE ---|"0,n"| a_effectuer ---|"1,1"| INTERVENTION
+    BON_TRAVAIL ---|"0,n"| a_provoquer ---|"0,1"| INTERVENTION
+    PIECE ---|"0,n"| a_consommer ---|"0,n"| INTERVENTION
+    EXPLOITATION ---|"0,n"| a_adresser ---|"1,1"| FACTURE
+    FACTURE ---|"1,n"| a_regrouper ---|"0,1"| BON_TRAVAIL
+    FACTURE ---|"0,n"| a_refacturer ---|"0,1"| INTERVENTION
+
+    classDef adh fill:#E8F1FB,stroke:#2F6DB5,stroke-width:2px,color:#111,text-align:left
+    classDef a_adh fill:#fff,stroke:#2F6DB5,stroke-width:2px,color:#111
+    classDef mat fill:#EAF6EC,stroke:#2E8B47,stroke-width:2px,color:#111,text-align:left
+    classDef a_mat fill:#fff,stroke:#2E8B47,stroke-width:2px,color:#111
+    classDef usa fill:#FFF4E0,stroke:#C77A00,stroke-width:2px,color:#111,text-align:left
+    classDef a_usa fill:#fff,stroke:#C77A00,stroke-width:2px,color:#111
+    classDef ate fill:#F6ECF7,stroke:#8A3E96,stroke-width:2px,color:#111,text-align:left
+    classDef a_ate fill:#fff,stroke:#8A3E96,stroke-width:2px,color:#111
+    classDef fac fill:#FDECEC,stroke:#B83A3A,stroke-width:2px,color:#111,text-align:left
+    classDef a_fac fill:#fff,stroke:#B83A3A,stroke-width:2px,color:#111
+    linkStyle default stroke:#555,stroke-width:1.2px

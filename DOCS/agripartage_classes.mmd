@@ -1,0 +1,231 @@
+---
+title: AgriPartage — Diagramme de classes
+---
+classDiagram
+    direction TB
+
+    %% ================= ADHÉRENTS =================
+    namespace Adherents {
+        class Exploitation {
+            -Long id
+            -String siret «unique»
+            -String raisonSociale
+            -FormeJuridique formeJuridique
+            -String adresse
+            -LocalDate dateAdhesion
+            -int nbPartsSociales
+            +ajouterMembre(Agriculteur a) void
+            +designerRepresentant(Agriculteur a) void
+            +definirQuota(Categorie c, int annee, BigDecimal heures) QuotaAnnuel
+        }
+        class Agriculteur {
+            -Long id
+            -String nom
+            -String prenom
+            -String telephonePortable
+            -String email
+        }
+        class QuotaAnnuel {
+            -Long id
+            -int annee
+            -BigDecimal heuresPrevues
+            +heuresConsommees() BigDecimal
+            +heuresRestantes() BigDecimal
+            +estDepasse() boolean
+        }
+    }
+
+    %% ================= MATÉRIEL & TARIFS =================
+    namespace Materiel_et_tarifs {
+        class Materiel {
+            <<abstract>>
+            -Long id
+            -String numeroInventaire «unique»
+            -String designation
+            -String marque
+            -String modele
+            -LocalDate dateAchat
+            -BigDecimal prixAchat
+            -EtatMateriel etat
+            +coutEntretien(int annee) BigDecimal
+        }
+        class Automoteur {
+            -int puissanceCh
+            -BigDecimal compteurHoraire
+            -String immatriculation [0..1]
+        }
+        class OutilAttele {
+            -BigDecimal largeurTravailM
+            -int puissanceMiniTracteurCh
+        }
+        class Categorie {
+            -Long id
+            -String libelle «unique»
+            -UniteFacturation unite
+            +tarifPour(int annee) Tarif
+        }
+        class Tarif {
+            -Long id
+            -int annee
+            -BigDecimal prixUnitaireHT
+            -BigDecimal tauxMajoration
+        }
+    }
+
+    %% ================= RÉSERVATIONS & UTILISATION =================
+    namespace Reservations_et_utilisation {
+        class Reservation {
+            -Long id
+            -LocalDateTime dateHeureDemande
+            -LocalDateTime debut
+            -LocalDateTime fin
+            -StatutReservation statut
+            -BigDecimal heuresHorsQuota
+            +dureeHeures() BigDecimal
+            +chevauche(Reservation autre) boolean
+            +confirmer() void
+            +annuler() void
+        }
+        class BonDeTravail {
+            -Long id
+            -String numero «unique»
+            -LocalDate date
+            -BigDecimal quantite
+            -String commune
+            -String observations [0..1]
+            -BigDecimal compteurDepart [0..1]
+            -BigDecimal compteurRetour [0..1]
+            -BigDecimal heuresChauffeur [0..1]
+            +montantHT() BigDecimal
+        }
+    }
+
+    %% ================= ATELIER =================
+    namespace Atelier {
+        class Salarie {
+            -Long id
+            -String matricule «unique»
+            -String nom
+            -String prenom
+            -LocalDate dateEmbauche
+            -Poste poste
+            -BigDecimal tauxHoraire
+        }
+        class Intervention {
+            -Long id
+            -String numero «unique»
+            -LocalDate date
+            -TypeIntervention type
+            -BigDecimal dureeHeures
+            -String description
+            -BigDecimal montantFranchise [0..1]
+            +coutPieces() BigDecimal
+        }
+        class PieceUtilisee {
+            <<classe d'association>>
+            -int quantite
+        }
+        class Piece {
+            -Long id
+            -String referenceFournisseur «unique»
+            -String libelle
+            -BigDecimal prixUnitaire
+            -int quantiteStock
+        }
+    }
+
+    %% ================= FACTURATION =================
+    namespace Facturation {
+        class Facture {
+            -Long id
+            -String numero «unique, AAAA-NNNN»
+            -LocalDate dateEmission
+            -StatutFacture statut
+            +ajouterBon(BonDeTravail bon) void
+            +totalHT() BigDecimal
+            +totalTTC() BigDecimal
+        }
+    }
+
+    %% ================= ÉNUMÉRATIONS =================
+    namespace Enumerations {
+        class FormeJuridique {
+            <<enumeration>>
+            INDIVIDUELLE
+            GAEC
+            EARL
+            SCEA
+        }
+        class EtatMateriel {
+            <<enumeration>>
+            DISPONIBLE
+            EN_PANNE
+            EN_REVISION
+            REFORME
+        }
+        class UniteFacturation {
+            <<enumeration>>
+            HEURE
+            HECTARE
+            JOUR
+        }
+        class StatutReservation {
+            <<enumeration>>
+            DEMANDEE
+            CONFIRMEE
+            ANNULEE
+        }
+        class Poste {
+            <<enumeration>>
+            CHAUFFEUR_MECANICIEN
+            MECANICIEN_ATELIER
+        }
+        class TypeIntervention {
+            <<enumeration>>
+            ENTRETIEN_PREVENTIF
+            REPARATION_PANNE
+            REPARATION_CASSE
+        }
+        class StatutFacture {
+            <<enumeration>>
+            EMISE
+            PAYEE
+            EN_RETARD
+        }
+    }
+
+    %% ================= HÉRITAGE =================
+    Materiel <|-- Automoteur
+    Materiel <|-- OutilAttele
+
+    %% ================= ASSOCIATIONS =================
+    Exploitation "1" <--> "1..*" Agriculteur : membres
+    Exploitation "0..1" --> "1" Agriculteur : representant
+    Exploitation "1" *-- "0..*" QuotaAnnuel : quotas
+    QuotaAnnuel "0..*" --> "1" Categorie : categorie
+    Reservation "0..*" <--> "0..1" QuotaAnnuel : quota (decompte)
+
+    Materiel "0..*" --> "1" Agriculteur : responsable
+    Materiel "0..*" --> "1" Categorie : categorie
+    Categorie "1" *-- "1..*" Tarif : tarifs
+
+    Reservation "0..*" <--> "1" Materiel : materiel
+    Reservation "0..*" --> "1" Agriculteur : demandeur
+    BonDeTravail "0..*" <--> "0..1" Reservation : reservation
+    BonDeTravail "0..*" --> "1" Materiel : materiel
+    BonDeTravail "0..*" --> "1" Agriculteur : redacteur
+    BonDeTravail "0..*" --> "0..1" Salarie : chauffeur
+
+    Intervention "0..*" <--> "1" Materiel : materiel
+    Intervention "0..*" --> "1" Salarie : intervenant
+    Intervention "0..*" --> "0..1" BonDeTravail : bonOrigine (casse)
+    Intervention "1" *-- "0..*" PieceUtilisee : piecesUtilisees
+    PieceUtilisee "0..*" --> "1" Piece : piece
+
+    Facture "0..*" --> "1" Exploitation : exploitation
+    Facture "0..1" <--> "1..*" BonDeTravail : bons
+    Facture "0..1" <--> "0..*" Intervention : franchises
+
+    %% ================= CONTRAINTES =================
+    note for QuotaAnnuel "unique (exploitation, categorie, annee) - annee >= annee d adhesion"
+    note for Tarif "unique (categorie, annee)"
