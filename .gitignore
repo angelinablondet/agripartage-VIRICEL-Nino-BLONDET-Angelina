@@ -1,0 +1,23 @@
+# Maven
+target/
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Secrets et configuration locale
+.env
+application-local.properties
+*.pem
+*.key
+
+# Système
+.DS_Store
+Thumbs.db
+HELP.md
