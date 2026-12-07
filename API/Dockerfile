@@ -11,7 +11,7 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 # ---------- Étape 2 : image d'exécution légère (JRE 21) ----------
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 
 # L'application ne tourne pas en root
