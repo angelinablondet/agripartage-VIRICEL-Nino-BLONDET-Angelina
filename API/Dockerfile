@@ -1,4 +1,4 @@
-# ---------- Étape 1 : compilation avec Maven (JDK 21) ----------
+# ---------- Étape 1 : compilation avec Maven (JDK 27, bytecode Java 21 via java.version du pom) ----------
 FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /workspace
 
@@ -10,7 +10,7 @@ COPY src ./src
 # Les tests sont lancés par la CI (mvn -B verify) ; l'image ne fait que packager
 RUN mvn -B -q package -DskipTests
 
-# ---------- Étape 2 : image d'exécution légère (JRE 21) ----------
+# ---------- Étape 2 : image d'exécution légère (JRE 25) ----------
 FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 

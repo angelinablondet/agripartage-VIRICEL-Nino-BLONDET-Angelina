@@ -10,7 +10,7 @@ Projet BTS SIO SLAM — Limousin Numérique Services · binôme Nino VIRICEL & A
 
 | Dossier / fichier | Contenu |
 |---|---|
-| [`API/`](API/) | API Spring Boot (Maven, Java 21) + `docker-compose.yml` (PostgreSQL, pgAdmin, Swagger UI) |
+| [`API/`](API/) | API Spring Boot 4.2 (Maven, Java 21) + `docker-compose.yml` (PostgreSQL, pgAdmin, Swagger UI) |
 | `API/src/main/java/fr/lns/agripartage/model/` | Couche modèle : entités JPA et énumérations (`model.enums`) |
 | `API/src/test/java/` | Tests unitaires et tests de persistance (H2) |
 | [`docs/analyse/`](docs/analyse/) | Analyse des données : MCD, diagramme de classes (sources Mermaid + PDF) |
@@ -20,7 +20,9 @@ Projet BTS SIO SLAM — Limousin Numérique Services · binôme Nino VIRICEL & A
 
 ## Prérequis
 
-- **JDK 21** (Temurin recommandé) et **Maven 3.9+**
+- **JDK 21 ou plus récent** (Temurin recommandé ; le code est compilé pour Java 21) et **Maven 3.9+**
+- Versions : Spring Boot 4.2, Spring Framework 7, Hibernate 7, springdoc-openapi 3 ;
+  images Docker : build `maven:3.10.0-eclipse-temurin-27`, exécution `eclipse-temurin:25-jre-alpine`
 - **Docker Desktop** (Docker Compose v2) pour lancer la base et l'API
 - Git, avec l'adresse e-mail *noreply* GitHub configurée
 
