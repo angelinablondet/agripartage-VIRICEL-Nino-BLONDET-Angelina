@@ -1,0 +1,119 @@
+# =====================================================================
+#  AgriPartage — environnement de développement de l'API
+#  Lancement (depuis le dossier API/) :
+#     cp .env.example .env      # puis renseigner les mots de passe
+#     docker compose up -d --build
+#
+#  Services :
+#     PostgreSQL   -> localhost:5432
+#     API Spring   -> http://localhost:8080
+#     Swagger UI   -> http://localhost:8081
+#     pgAdmin      -> http://localhost:5050
+# =====================================================================
+name: agripartage
+
+services:
+
+  # ---------------------------------------------------------------
+  # Base de données PostgreSQL
+  # ---------------------------------------------------------------
+  postgres:
+    image: postgres:17-alpine
+    container_name: agripartage-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agripartage}
+      POSTGRES_USER: ${POSTGRES_USER:-agripartage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD dans API/.env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - agripartage
+
+  # ---------------------------------------------------------------
+  # pgAdmin : interface web d'administration de PostgreSQL
+  # Le serveur "AgriPartage" est préconfiguré (pgadmin/servers.json).
+  # ---------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: agripartage-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?Definir PGADMIN_EMAIL dans API/.env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Definir PGADMIN_PASSWORD dans API/.env}
+      PGADMIN_CONFIG_SERVER_MODE: "True"
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - agripartage
+
+  # ---------------------------------------------------------------
+  # API Spring Boot (construite à partir du Dockerfile de API/)
+  # La configuration passe uniquement par des variables d'environnement :
+  # aucun identifiant n'est écrit dans application.properties.
+  # ---------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${API_IMAGE:-agripartage-api}:${API_TAG:-local}
+    container_name: agripartage-api
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-agripartage}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-agripartage}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${JPA_DDL_AUTO:-update}
+      # Origines autorisées à appeler l'API depuis un navigateur
+      # (Swagger UI et le site PHP du dossier WEB/)
+      APP_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://localhost:8000}
+      JWT_SECRET: ${JWT_SECRET:-}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - agripartage
+
+  # ---------------------------------------------------------------
+  # Swagger UI : interface pour tester les routes de l'API.
+  # Elle lit la description OpenAPI générée par springdoc dans l'API.
+  # L'URL est appelée par le NAVIGATEUR, d'où "localhost".
+  # ---------------------------------------------------------------
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.32.1
+    container_name: agripartage-swagger
+    restart: unless-stopped
+    environment:
+      URL: http://localhost:${API_PORT:-8080}/v3/api-docs
+      DOC_EXPANSION: list
+      PERSIST_AUTHORIZATION: "true"
+    ports:
+      - "${SWAGGER_PORT:-8081}:8080"
+    depends_on:
+      - api
+    networks:
+      - agripartage
+
+volumes:
+  pgdata:
+  pgadmin-data:
+
+networks:
+  agripartage:
+    name: agripartage-net
