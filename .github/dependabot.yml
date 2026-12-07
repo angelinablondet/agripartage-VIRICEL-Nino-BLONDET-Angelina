@@ -1,0 +1,23 @@
+# Mises à jour automatiques des dépendances (exigence 2.3 du sujet)
+version: 2
+updates:
+  # Dépendances Maven de l'API (API/pom.xml)
+  - package-ecosystem: "maven"
+    directory: "/API"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]
+
+  # Actions utilisées par les workflows (.github/workflows/)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]
+
+  # Images de base du Dockerfile et du docker-compose
+  - package-ecosystem: "docker"
+    directory: "/API"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]

@@ -1,0 +1,8 @@
+# Propriétaires du code : leur relecture est demandée automatiquement
+# sur toute pull request qui modifie les chemins ci-dessous.
+
+# Couche modèle (exigence 2.2 du sujet)
+/API/src/main/java/**/model/ @angelinablondet @Nykolyro
+
+# Configuration de la forge (workflows, Dependabot, CODEOWNERS lui-même)
+/.github/ @angelinablondet @Nykolyro
