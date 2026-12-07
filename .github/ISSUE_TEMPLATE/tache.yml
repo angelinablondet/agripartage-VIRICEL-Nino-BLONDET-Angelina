@@ -1,0 +1,26 @@
+name: Tâche
+description: Une tâche du projet (une classe ou un groupe de classes, une mesure de la forge…)
+title: "[Tâche] "
+labels: ["tâche"]
+body:
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif
+      description: Ce qui doit être réalisé.
+    validations:
+      required: true
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      description: Comment vérifier que la tâche est terminée (tests, règles du tableau 3.3…).
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: branche
+    attributes:
+      label: Branche
+      placeholder: feature/12-classe-reservation

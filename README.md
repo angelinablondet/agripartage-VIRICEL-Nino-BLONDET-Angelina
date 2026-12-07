@@ -1,1 +1,89 @@
-# agripartage-VIRICEL-Nino-BLONDET-Angelina
+# AgriPartage — CUMA du Haut-Limousin
+
+Application de gestion de la **CUMA du Haut-Limousin** (coopérative d'utilisation de matériel
+agricole) : adhérents, matériel, réservations, bons de travail, atelier et facturation.
+Elle remplace le planning papier, les carnets de bons et le classeur Excel de la trésorière.
+
+Projet BTS SIO SLAM — Limousin Numérique Services · binôme Nino VIRICEL & Angelina BLONDET.
+
+## Organisation du dépôt
+
+| Dossier / fichier | Contenu |
+|---|---|
+| [`API/`](API/) | API Spring Boot (Maven, Java 21) + `docker-compose.yml` (PostgreSQL, pgAdmin, Swagger UI) |
+| `API/src/main/java/fr/lns/agripartage/model/` | Couche modèle : entités JPA et énumérations (`model.enums`) |
+| `API/src/test/java/` | Tests unitaires et tests de persistance (H2) |
+| [`docs/analyse/`](docs/analyse/) | Analyse des données : MCD, diagramme de classes (sources Mermaid + PDF) |
+| [`docs/SECURITE-FORGE.md`](docs/SECURITE-FORGE.md) | Mesures de sécurité de la forge GitHub et preuves |
+| [`SECURITY.md`](SECURITY.md) | Signalement d'une vulnérabilité |
+| [`.github/`](.github/) | CI, Dependabot, CODEOWNERS, modèles d'issue et de pull request |
+
+## Prérequis
+
+- **JDK 21** (Temurin recommandé) et **Maven 3.9+**
+- **Docker Desktop** (Docker Compose v2) pour lancer la base et l'API
+- Git, avec l'adresse e-mail *noreply* GitHub configurée
+
+## Compiler et tester
+
+Depuis le dossier `API/` :
+
+```powershell
+mvn -B verify
+```
+
+Les tests utilisent une base **H2 en mémoire** : aucune base externe n'est nécessaire.
+La même commande est lancée par l'intégration continue à chaque pull request vers `main`.
+
+## Lancer l'environnement de développement
+
+Depuis le dossier `API/` :
+
+```powershell
+Copy-Item .env.example .env   # puis renseigner les mots de passe dans .env
+docker compose up -d --build
+```
+
+| Service | URL |
+|---|---|
+| API Spring Boot | <http://localhost:8080> (santé : `/actuator/health`) |
+| Swagger UI | <http://localhost:8081> |
+| pgAdmin | <http://localhost:5050> (serveur « AgriPartage » préconfiguré) |
+| PostgreSQL | `localhost:5432` |
+
+Aucun identifiant n'est écrit dans le code : la configuration passe par les variables
+d'environnement listées dans [`API/.env.example`](API/.env.example). Le fichier `.env`
+est exclu par `.gitignore` et ne doit jamais être commité.
+
+Pour lancer l'API hors Docker (base PostgreSQL du compose déjà démarrée) :
+
+```powershell
+$env:SPRING_DATASOURCE_USERNAME = "agripartage"
+$env:SPRING_DATASOURCE_PASSWORD = "<mot de passe du .env>"
+$env:SPRING_JPA_HIBERNATE_DDL_AUTO = "update"
+mvn spring-boot:run
+```
+
+## Modèle de données
+
+Le modèle est décrit en Merise (MCD) et en UML (diagramme de classes) :
+
+- MCD : [`docs/analyse/agripartage_mcd.pdf`](docs/analyse/agripartage_mcd.pdf) — source [`agripartage_mcd.mmd`](docs/analyse/agripartage_mcd.mmd)
+- Diagramme de classes : [`docs/analyse/agripartage_classes.pdf`](docs/analyse/agripartage_classes.pdf) — source [`agripartage_classes.mmd`](docs/analyse/agripartage_classes.mmd)
+
+Domaines couverts : **adhérents** (exploitation, agriculteur, quota annuel), **matériel et tarifs**
+(matériel abstrait spécialisé en automoteur / outil attelé, catégorie, tarif annuel),
+**réservations et utilisation** (réservation, bon de travail), **atelier** (salarié, intervention,
+pièce) et **facturation** (facture mensuelle par exploitation).
+
+### Stratégie d'héritage JPA
+
+*À compléter avec la partie 3 : stratégie `@Inheritance` retenue pour `Materiel`
+(`Automoteur` / `OutilAttele`) et justification.*
+
+## Méthode de travail
+
+- Une issue par classe ou groupe de classes, suivie dans GitHub Projects.
+- Une branche par issue : `feature/<n°>-<sujet>` (ex. `feature/12-classe-reservation`).
+- Chaque pull request ferme son issue (`Closes #12`), est relue par l'autre membre du
+  binôme et doit passer la CI avant fusion. Aucun push direct sur `main`.

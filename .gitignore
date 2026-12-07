@@ -1,0 +1,37 @@
+# Maven
+target/
+*.class
+*.log
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+nbproject/
+
+# Secrets et configuration locale (n'importe où dans le dépôt)
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+*.pem
+*.key
+*.p12
+*.jks
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+HELP.md
