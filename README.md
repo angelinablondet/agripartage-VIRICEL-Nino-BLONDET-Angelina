@@ -1,4 +1,4 @@
-# AgriPartage — CUMA du Haut-Limousin
+# AgriPartage — CUMA du Haut-Limousin 🚜🌾
 
 Application de gestion de la **CUMA du Haut-Limousin** (coopérative d'utilisation de matériel
 agricole) : adhérents, matériel, réservations, bons de travail, atelier et facturation.
