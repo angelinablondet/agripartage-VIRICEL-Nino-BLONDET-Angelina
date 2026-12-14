@@ -3,7 +3,9 @@ package fr.lns.agripartage;
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
 import fr.lns.agripartage.model.Categorie;
+import fr.lns.agripartage.model.Salarie;
 import fr.lns.agripartage.model.enums.FormeJuridique;
+import fr.lns.agripartage.model.enums.Poste;
 import fr.lns.agripartage.model.enums.UniteFacturation;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -66,5 +68,17 @@ public final class JeuDeDonnees {
         c.ajouterTarif(2025, new BigDecimal("17.50"), BigDecimal.ZERO);
         c.ajouterTarif(2026, new BigDecimal("18.00"), BigDecimal.ZERO);
         return c;
+    }
+
+    // ----- F05 : salariés de la CUMA (documents C et D) -----
+
+    public static Salarie thomasBrousse() {
+        return new Salarie("S02", "Brousse", "Thomas", LocalDate.of(2017, 4, 3),
+                Poste.CHAUFFEUR_MECANICIEN, new BigDecimal("31.00"));
+    }
+
+    public static Salarie kevinFaure() {
+        return new Salarie("S03", "Faure", "Kévin", LocalDate.of(2022, 1, 10),
+                Poste.MECANICIEN_ATELIER, new BigDecimal("29.00"));
     }
 }
