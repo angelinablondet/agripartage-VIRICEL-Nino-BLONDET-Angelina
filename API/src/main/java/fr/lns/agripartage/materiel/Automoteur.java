@@ -1,8 +1,7 @@
 package fr.lns.agripartage.materiel;
 
-
 import fr.lns.agripartage.exploitation.Agriculteur;
-import fr.lns.agripartage.model.Categorie;
+import fr.lns.agripartage.categorie.Categorie;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;

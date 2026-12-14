@@ -2,10 +2,9 @@ package fr.lns.agripartage.materiel;
 
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.AgriculteurRepository;
-import fr.lns.agripartage.model.Categorie;
-import fr.lns.agripartage.model.enums.EtatMateriel;
-import fr.lns.agripartage.repository.CategorieRepository;
-import fr.lns.agripartage.service.RessourceIntrouvableException;
+import fr.lns.agripartage.categorie.Categorie;
+import fr.lns.agripartage.categorie.CategorieRepository;
+import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
