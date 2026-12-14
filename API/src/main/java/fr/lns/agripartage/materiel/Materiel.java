@@ -1,9 +1,12 @@
 package fr.lns.agripartage.materiel;
 
+import fr.lns.agripartage.atelier.Intervention;
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.categorie.Categorie;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
@@ -17,6 +20,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)   // une seule table « materiel »
@@ -53,6 +57,10 @@ public abstract class Materiel {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "responsable_id", nullable = false)
     private Agriculteur responsable;
+
+    // F09 : côté inverse de Intervention.materiel (sert au coût d'entretien annuel).
+    @OneToMany(mappedBy = "materiel")
+    private List<Intervention> interventions = new ArrayList<>();
 
     protected Materiel() {
         // réservé à JPA
@@ -100,6 +108,19 @@ public abstract class Materiel {
             throw new IllegalStateException("Le matériel " + numeroInventaire + " est réformé");
         }
         this.etat = nouvelEtat;
+    }
+
+    /** Réservée au constructeur d'Intervention, pour garder les deux côtés à jour (publique car Intervention est dans un autre paquetage). */
+    public void enregistrer(Intervention intervention) {
+        interventions.add(intervention);
+    }
+
+    /** F09 — somme du coût des pièces de toutes les interventions de l'année (tableau 3.3 du sujet). */
+    public BigDecimal coutEntretien(int annee) {
+        return interventions.stream()
+                .filter(i -> i.getDate().getYear() == annee)
+                .map(Intervention::coutPieces)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public boolean estDisponible() {
