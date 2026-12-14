@@ -2,7 +2,14 @@ package fr.lns.agripartage;
 
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.materiel.Automoteur;
+import fr.lns.agripartage.materiel.OutilAttele;
+import fr.lns.agripartage.model.Categorie;
+import fr.lns.agripartage.model.Salarie;
 import fr.lns.agripartage.model.enums.FormeJuridique;
+import fr.lns.agripartage.model.enums.Poste;
+import fr.lns.agripartage.model.enums.UniteFacturation;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
@@ -40,5 +47,54 @@ public final class JeuDeDonnees {
                 LocalDate.of(2018, 6, 15),
                 8,
                 mazaud);
+    }
+
+    // ----- F03 : catégories et tarifs du document A -----
+
+    public static Categorie moissonneuse() {
+        Categorie c = new Categorie("Moissonneuse", UniteFacturation.HECTARE);
+        c.ajouterTarif(2025, new BigDecimal("132.00"), new BigDecimal("15.00"));
+        c.ajouterTarif(2026, new BigDecimal("138.00"), new BigDecimal("15.00"));
+        return c;
+    }
+
+    public static Categorie telescopique() {
+        Categorie c = new Categorie("Télescopique", UniteFacturation.HEURE);
+        c.ajouterTarif(2025, new BigDecimal("22.00"), new BigDecimal("10.00"));
+        c.ajouterTarif(2026, new BigDecimal("23.00"), new BigDecimal("10.00"));
+        return c;
+    }
+
+    public static Categorie charrue() {
+        Categorie c = new Categorie("Charrue 4 corps", UniteFacturation.HECTARE);
+        c.ajouterTarif(2025, new BigDecimal("17.50"), BigDecimal.ZERO);
+        c.ajouterTarif(2026, new BigDecimal("18.00"), BigDecimal.ZERO);
+        return c;
+    }
+
+    // ----- F05 : salariés de la CUMA (documents C et D) -----
+
+    public static Salarie thomasBrousse() {
+        return new Salarie("S02", "Brousse", "Thomas", LocalDate.of(2017, 4, 3),
+                Poste.CHAUFFEUR_MECANICIEN, new BigDecimal("31.00"));
+    }
+
+    public static Salarie kevinFaure() {
+        return new Salarie("S03", "Faure", "Kévin", LocalDate.of(2022, 1, 10),
+                Poste.MECANICIEN_ATELIER, new BigDecimal("29.00"));
+    }
+
+     // ----- F04 : matériel de l'annexe 2 -----
+
+    /** MOI-01 : moissonneuse New Holland CX5.80, compteur 2 314,5 h. */
+    public static Automoteur moi01(Categorie categorie, Agriculteur responsable) {
+        return new Automoteur("MOI-01", "Moissonneuse-batteuse", "New Holland", "CX5.80",
+                null, null, categorie, responsable, 258, new BigDecimal("2314.5"), null);
+    }
+
+    /** CHA-01 : charrue Kuhn Multi-Master 4 corps (largeur et puissance mini : valeurs d'essai). */
+    public static OutilAttele cha01(Categorie categorie, Agriculteur responsable) {
+        return new OutilAttele("CHA-01", "Charrue 4 corps", "Kuhn", "Multi-Master",
+                null, null, categorie, responsable, new BigDecimal("1.80"), 150);
     }
 }
