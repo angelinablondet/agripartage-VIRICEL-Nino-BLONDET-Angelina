@@ -2,6 +2,8 @@ package fr.lns.agripartage;
 
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.materiel.Automoteur;
+import fr.lns.agripartage.materiel.OutilAttele;
 import fr.lns.agripartage.model.Categorie;
 import fr.lns.agripartage.model.Salarie;
 import fr.lns.agripartage.model.enums.FormeJuridique;
@@ -80,5 +82,19 @@ public final class JeuDeDonnees {
     public static Salarie kevinFaure() {
         return new Salarie("S03", "Faure", "Kévin", LocalDate.of(2022, 1, 10),
                 Poste.MECANICIEN_ATELIER, new BigDecimal("29.00"));
+    }
+
+     // ----- F04 : matériel de l'annexe 2 -----
+
+    /** MOI-01 : moissonneuse New Holland CX5.80, compteur 2 314,5 h. */
+    public static Automoteur moi01(Categorie categorie, Agriculteur responsable) {
+        return new Automoteur("MOI-01", "Moissonneuse-batteuse", "New Holland", "CX5.80",
+                null, null, categorie, responsable, 258, new BigDecimal("2314.5"), null);
+    }
+
+    /** CHA-01 : charrue Kuhn Multi-Master 4 corps (largeur et puissance mini : valeurs d'essai). */
+    public static OutilAttele cha01(Categorie categorie, Agriculteur responsable) {
+        return new OutilAttele("CHA-01", "Charrue 4 corps", "Kuhn", "Multi-Master",
+                null, null, categorie, responsable, new BigDecimal("1.80"), 150);
     }
 }
