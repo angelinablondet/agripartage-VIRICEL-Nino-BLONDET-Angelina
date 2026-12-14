@@ -1,5 +1,6 @@
 package fr.lns.agripartage;
 
+import fr.lns.agripartage.atelier.Piece;
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
 import fr.lns.agripartage.materiel.Automoteur;
@@ -17,7 +18,7 @@ import java.time.LocalDate;
  * <p>
  * Chaque fiche y ajoute ses méthodes statiques : {@code gaecDesTroisChenes()} (F02),
  * {@code moissonneuse()} (F03), {@code moi01(...)} et {@code cha01(...)} (F04),
- * {@code thomasBrousse()} et {@code kevinFaure()} (F05)…
+ * {@code thomasBrousse()} et {@code kevinFaure()} (F05), {@code courroie84455012()} (F09)…
  */
 public final class JeuDeDonnees {
 
@@ -96,5 +97,15 @@ public final class JeuDeDonnees {
     public static OutilAttele cha01(Categorie categorie, Agriculteur responsable) {
         return new OutilAttele("CHA-01", "Charrue 4 corps", "Kuhn", "Multi-Master",
                 null, null, categorie, responsable, new BigDecimal("1.80"), 150);
+    }
+
+    // ----- F09 : pièces de la fiche d'atelier A-2026-087 (document D) -----
+
+    public static Piece courroie84455012() {
+        return new Piece("84455012", "Courroie d'entraînement du batteur", new BigDecimal("186.40"), 3);
+    }
+
+    public static Piece graisseGR400() {
+        return new Piece("GR-400", "Cartouche de graisse", new BigDecimal("9.80"), 20);
     }
 }
