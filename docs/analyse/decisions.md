@@ -51,3 +51,20 @@ paquetages que le code testé.
 - Les fiches procédures (F00 à F11) indiquent les nouveaux chemins.
 - Les fiches suivantes créent leur propre dossier : `reservation`, `quota`, `bontravail`, `atelier`,
   `facture`, `securite`.
+
+## D3 — Une intervention ne change pas l'état du matériel (F04, F09)
+
+**Contexte.** La fiche F09 demande de trancher en binôme : une réparation de panne doit-elle passer
+le matériel `EN_PANNE` puis `DISPONIBLE` automatiquement ?
+
+**Décision.** Non. L'état du matériel reste piloté par une seule action explicite,
+`PATCH /api/materiels/{id}/etat` (F04). Créer une intervention ne le modifie pas.
+
+**Pourquoi.**
+- Une intervention est saisie **après** la réparation (fiche d'atelier) : au moment de la saisie,
+  le matériel est déjà réparé ; le passer `EN_PANNE` serait faux.
+- Un entretien préventif ne rend pas le matériel indisponible pour autant.
+- Une seule façon de changer l'état = une seule règle à tester (un matériel `REFORME` ne change plus).
+
+**Conséquence.** L'atelier passe le matériel `EN_PANNE` quand la panne est signalée, puis
+`DISPONIBLE` quand la réparation est terminée, avec `PATCH /api/materiels/{id}/etat`.
