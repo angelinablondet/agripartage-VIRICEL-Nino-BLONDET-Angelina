@@ -1,6 +1,5 @@
 package fr.lns.agripartage.materiel;
 
-import fr.lns.agripartage.model.enums.EtatMateriel;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

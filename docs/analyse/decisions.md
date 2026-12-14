@@ -18,3 +18,36 @@ un attribut `tauxHoraireChauffeur`. Le calcul de `montantHT()` utilise ce taux r
 - Ajout de l'attribut `tauxHoraireChauffeur` (`BigDecimal`, 0..1) à `BonDeTravail`, absent du diagramme initial.
 - Modifier le taux d'un salarié n'a d'effet que sur les bons saisis **après** la modification.
 - Même principe que les tarifs annuels (F03) : on ne réécrit jamais l'historique.
+
+## D2 — Le code est rangé par fonctionnalité, pas par couche (toutes les fiches)
+
+**Contexte.** Le sujet (§3.1) demande de placer toutes les classes du modèle dans
+`fr.lns.agripartage.model` et les énumérations dans `fr.lns.agripartage.model.enums`. Avec ce
+rangement *par couche*, le code d'une même fonctionnalité est éparpillé dans cinq dossiers
+(`model`, `model.enums`, `repository`, `service`, `web.dto`, `web`) : pour modifier les catégories,
+il faut ouvrir cinq dossiers et chaque nouvelle fiche touche tous les dossiers à la fois, ce qui
+multiplie les conflits entre les deux développeurs.
+
+**Décision.** Chaque fonctionnalité a son propre paquetage, qui contient tout ce qui la concerne :
+entité, énumérations, repository, service, contrôleur et DTO.
+
+```
+fr.lns.agripartage
+├── commun/        configuration (CORS, OpenAPI), GestionErreurs, RessourceIntrouvableException
+├── exploitation/  Exploitation, Agriculteur, FormeJuridique, repositories, service, contrôleur, DTO
+├── categorie/     Categorie, Tarif, UniteFacturation, repository, service, contrôleur, DTO
+├── materiel/      Materiel, Automoteur, OutilAttele, EtatMateriel, repository, service, contrôleurs, DTO
+└── salarie/       Salarie, Poste, repository, service, contrôleur, DTO
+```
+
+Une classe qui n'a pas d'API propre reste dans le paquetage de la classe qui la gère :
+`Agriculteur` dans `exploitation`, `Tarif` dans `categorie`. Les tests sont rangés dans les mêmes
+paquetages que le code testé.
+
+**Conséquences.**
+- Écart assumé avec le §3.1 du sujet : les classes du modèle ne sont pas dans `model` / `model.enums`.
+  Le découpage en couches reste visible dans le **nom** des classes (`…Repository`, `…Service`,
+  `…Controller`, `…Dto`) et dans leurs annotations Spring.
+- Les fiches procédures (F00 à F11) indiquent les nouveaux chemins.
+- Les fiches suivantes créent leur propre dossier : `reservation`, `quota`, `bontravail`, `atelier`,
+  `facture`, `securite`.

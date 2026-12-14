@@ -1,6 +1,5 @@
 package fr.lns.agripartage.materiel;
 
-import fr.lns.agripartage.model.enums.EtatMateriel;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -4,11 +4,11 @@ import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
 import fr.lns.agripartage.materiel.Automoteur;
 import fr.lns.agripartage.materiel.OutilAttele;
-import fr.lns.agripartage.model.Categorie;
-import fr.lns.agripartage.model.Salarie;
-import fr.lns.agripartage.model.enums.FormeJuridique;
-import fr.lns.agripartage.model.enums.Poste;
-import fr.lns.agripartage.model.enums.UniteFacturation;
+import fr.lns.agripartage.categorie.Categorie;
+import fr.lns.agripartage.salarie.Salarie;
+import fr.lns.agripartage.exploitation.FormeJuridique;
+import fr.lns.agripartage.salarie.Poste;
+import fr.lns.agripartage.categorie.UniteFacturation;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

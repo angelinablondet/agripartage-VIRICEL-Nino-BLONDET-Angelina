@@ -1,8 +1,7 @@
 package fr.lns.agripartage.materiel;
 
-import fr.lns.agripartage.model.enums.EtatMateriel;
 import fr.lns.agripartage.exploitation.Agriculteur;
-import fr.lns.agripartage.model.Categorie;
+import fr.lns.agripartage.categorie.Categorie;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import jakarta.persistence.Column;

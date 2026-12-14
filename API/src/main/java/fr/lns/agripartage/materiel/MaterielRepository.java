@@ -1,6 +1,5 @@
 package fr.lns.agripartage.materiel;
 
-import fr.lns.agripartage.model.enums.EtatMateriel;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;

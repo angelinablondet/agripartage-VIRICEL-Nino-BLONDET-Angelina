@@ -5,9 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.lns.agripartage.JeuDeDonnees;
 import fr.lns.agripartage.exploitation.Agriculteur;
-import fr.lns.agripartage.model.Categorie;
-import fr.lns.agripartage.model.enums.EtatMateriel;
-import fr.lns.agripartage.service.RessourceIntrouvableException;
+import fr.lns.agripartage.categorie.Categorie;
+import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

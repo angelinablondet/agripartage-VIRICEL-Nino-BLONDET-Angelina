@@ -1,6 +1,5 @@
 package fr.lns.agripartage.materiel;
 
-
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;

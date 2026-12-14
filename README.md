@@ -11,8 +11,9 @@ Projet BTS SIO SLAM — Limousin Numérique Services · binôme Nino VIRICEL & A
 | Dossier / fichier | Contenu |
 |---|---|
 | [`API/`](API/) | API Spring Boot 4.2 (Maven, Java 21) + `docker-compose.yml` (PostgreSQL, pgAdmin, Swagger UI) |
-| `API/src/main/java/fr/lns/agripartage/model/` | Couche modèle : entités JPA et énumérations (`model.enums`) |
-| `API/src/test/java/` | Tests unitaires et tests de persistance (H2) |
+| `API/src/main/java/fr/lns/agripartage/<fonctionnalité>/` | Code rangé **par fonctionnalité** (`exploitation`, `categorie`, `materiel`, `salarie`…) : entité, énumérations, repository, service, contrôleur et DTO dans le même dossier — voir [décision D2](docs/analyse/decisions.md) |
+| `API/src/main/java/fr/lns/agripartage/commun/` | Ce qui sert à toutes les fonctionnalités : configuration (CORS, OpenAPI) et gestion des erreurs |
+| `API/src/test/java/` | Tests unitaires et tests de persistance (H2), rangés dans les mêmes dossiers que le code testé |
 | [`docs/analyse/`](docs/analyse/) | Analyse des données : MCD, diagramme de classes (sources Mermaid + PDF) |
 | [`docs/SECURITE-FORGE.md`](docs/SECURITE-FORGE.md) | Mesures de sécurité de la forge GitHub et preuves |
 | [`SECURITY.md`](SECURITY.md) | Signalement d'une vulnérabilité |
