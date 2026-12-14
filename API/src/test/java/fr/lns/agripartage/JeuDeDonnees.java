@@ -1,5 +1,10 @@
 package fr.lns.agripartage;
 
+import fr.lns.agripartage.exploitation.Agriculteur;
+import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.model.enums.FormeJuridique;
+import java.time.LocalDate;
+
 /**
  * Fabrique les objets de l'annexe 2 du sujet pour les tests.
  * <p>
@@ -11,5 +16,29 @@ public final class JeuDeDonnees {
 
     private JeuDeDonnees() {
         // classe utilitaire : pas d'instance
+    }
+
+    public static Exploitation gaecDesTroisChenes() {
+        Agriculteur jean = new Agriculteur("Peyrat", "Jean", null, null);
+        return new Exploitation(
+                "81234567800019",
+                "GAEC des Trois Chênes",
+                FormeJuridique.GAEC,
+                "Le Bourg, 87250 Bessines",
+                LocalDate.of(2015, 3, 1),
+                12,
+                jean);
+    }
+
+    public static Exploitation earlMazaud() {
+        Agriculteur mazaud = new Agriculteur("Mazaud", "Pierre", null, null);
+        return new Exploitation(
+                "82345678900012",
+                "EARL Mazaud",
+                FormeJuridique.EARL,
+                "Mazaud, 87250 Bessines",
+                LocalDate.of(2018, 6, 15),
+                8,
+                mazaud);
     }
 }
