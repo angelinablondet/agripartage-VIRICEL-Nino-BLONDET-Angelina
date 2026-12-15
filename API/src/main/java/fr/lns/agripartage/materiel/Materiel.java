@@ -127,6 +127,16 @@ public abstract class Materiel {
         return etat == EtatMateriel.DISPONIBLE;
     }
 
+    public boolean estLeMemeQue(Materiel autre) {
+        if (autre == null) {
+            return false;
+        }
+        if (this == autre) {
+            return true;
+        }
+        return id != null && id.equals(autre.getId());
+    }
+
     public void changerResponsable(Agriculteur nouveauResponsable) {
         if (nouveauResponsable == null) {
             throw new IllegalArgumentException("Le responsable est obligatoire");
