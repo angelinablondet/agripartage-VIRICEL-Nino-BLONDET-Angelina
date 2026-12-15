@@ -20,6 +20,11 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import fr.lns.agripartage.bon.BonDeTravail;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @Entity
 @Table(indexes = @Index(name = "idx_reservation_planning", columnList = "materiel_id, debut, fin"))
@@ -58,8 +63,9 @@ public class Reservation {
     @JoinColumn(name = "quota_id")
     private QuotaAnnuel quota;
 
-    // TODO F08 : @OneToMany(mappedBy = "reservation") bons de travail ; annuler() devra
-    //            refuser l'annulation si un bon y est rattaché.
+        /** Côté inverse de BonDeTravail.reservation : une réservation peut donner plusieurs bons. */
+    @OneToMany(mappedBy = "reservation")
+    private List<BonDeTravail> bons = new ArrayList<>();
 
     protected Reservation() {
         // réservé à JPA
@@ -115,8 +121,21 @@ public class Reservation {
         if (statut == StatutReservation.ANNULEE) {
             throw new IllegalStateException("La réservation est déjà annulée");
         }
-        // F08 : refuser ici si un bon de travail est rattaché à la réservation.
+                if (!bons.isEmpty()) {
+            throw new IllegalStateException("Impossible d'annuler : un bon de travail y est rattaché");
+        }
         statut = StatutReservation.ANNULEE;
+    }
+
+        public boolean estConfirmee() {
+        return statut == StatutReservation.CONFIRMEE;
+    }
+
+    /** Appelée par BonDeTravail.rattacher pour garder les deux côtés à jour. */
+    public void ajouterBon(BonDeTravail bon) {
+        if (!bons.contains(bon)) {
+            bons.add(bon);
+        }
     }
 
     public BigDecimal dureeHeures() {
@@ -158,5 +177,9 @@ public class Reservation {
 
     public QuotaAnnuel getQuota() {
         return quota;
+    }
+        
+    public List<BonDeTravail> getBons() {
+        return Collections.unmodifiableList(bons);
     }
 }
