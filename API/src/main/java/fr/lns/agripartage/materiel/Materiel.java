@@ -127,6 +127,11 @@ public abstract class Materiel {
         return etat == EtatMateriel.DISPONIBLE;
     }
 
+        /** Seul un automoteur a un compteur horaire (Automoteur redéfinit cette méthode). */
+    public void mettreAJourCompteur(BigDecimal nouveauCompteur) {
+        throw new IllegalStateException("Le matériel " + numeroInventaire + " n'a pas de compteur horaire");
+    }
+
     public boolean estLeMemeQue(Materiel autre) {
         if (autre == null) {
             return false;
