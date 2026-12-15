@@ -68,3 +68,18 @@ le matériel `EN_PANNE` puis `DISPONIBLE` automatiquement ?
 
 **Conséquence.** L'atelier passe le matériel `EN_PANNE` quand la panne est signalée, puis
 `DISPONIBLE` quand la réparation est terminée, avec `PATCH /api/materiels/{id}/etat`.
+
+## D4 — Le site est en Next.js et appelle l'API côté serveur (fiches W00 à W11)
+
+**Contexte.** Le dossier `WEB/` était prévu pour un site PHP. Le binôme préfère Next.js (React et
+TypeScript). Il faut aussi choisir qui appelle l'API : le navigateur ou le serveur du site.
+
+**Décision.** Le site est développé avec Next.js 16 (App Router). Seul le serveur Next.js appelle
+l'API ; le navigateur ne la contacte jamais directement. Le code est rangé par fonctionnalité,
+comme dans l'API (D2).
+
+**Conséquences.**
+- L'adresse de l'API et le futur jeton de connexion (F11) ne sont pas exposés au JavaScript du navigateur.
+- Le site n'a pas besoin de CORS ; la configuration CORS de l'API reste utile à Swagger UI.
+- Les règles de gestion restent dans l'API : le site affiche ses messages d'erreur sans les recopier.
+- Les commentaires de l'API qui citent encore un « site PHP » sont à corriger dans la fiche W01.

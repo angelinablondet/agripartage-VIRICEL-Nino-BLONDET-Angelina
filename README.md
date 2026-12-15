@@ -15,6 +15,8 @@ Projet BTS SIO SLAM — Limousin Numérique Services · binôme Nino VIRICEL & A
 | `API/src/main/java/fr/lns/agripartage/commun/` | Ce qui sert à toutes les fonctionnalités : configuration (CORS, OpenAPI) et gestion des erreurs |
 | `API/src/test/java/` | Tests unitaires et tests de persistance (H2), rangés dans les mêmes dossiers que le code testé |
 | [`docs/analyse/`](docs/analyse/) | Analyse des données : MCD, diagramme de classes (sources Mermaid + PDF) |
+| [`docs/API/procedures/`](docs/API/procedures/) | Fiches procédures de l'API (F00 à F11) |
+| [`docs/WEB/procedures/`](docs/WEB/procedures/) | Fiches procédures du site Next.js (W00 à W11), à développer dans `WEB/` — voir [décision D4](docs/analyse/decisions.md) |
 | [`docs/SECURITE-FORGE.md`](docs/SECURITE-FORGE.md) | Mesures de sécurité de la forge GitHub et preuves |
 | [`SECURITY.md`](SECURITY.md) | Signalement d'une vulnérabilité |
 | [`.github/`](.github/) | CI, Dependabot, CODEOWNERS, modèles d'issue et de pull request |
