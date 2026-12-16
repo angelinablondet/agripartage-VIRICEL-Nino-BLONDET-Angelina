@@ -93,6 +93,34 @@ public final class JeuDeDonnees {
                 null, null, categorie, responsable, 258, new BigDecimal("2314.5"), null);
     }
 
+    /** TEL-02 : matériel télescopique. */
+public static Automoteur tel02(Categorie categorie, Agriculteur responsable) {
+    return new Automoteur(
+            "TEL-02",
+            "Chariot télescopique",
+            "Manitou",
+            "MT 625",
+            null,
+            null,
+            categorie,
+            responsable,
+            75,
+            new BigDecimal("1250.0"),
+            null
+    );
+}
+
+public static Salarie jeanDupont() {
+    return new Salarie(
+        "S01",
+        "Dupont",
+        "Jean",
+        LocalDate.of(2020, 1, 1),
+        Poste.MECANICIEN_ATELIER,
+        new BigDecimal("30.00")
+    );
+}
+
     /** CHA-01 : charrue Kuhn Multi-Master 4 corps (largeur et puissance mini : valeurs d'essai). */
     public static OutilAttele cha01(Categorie categorie, Agriculteur responsable) {
         return new OutilAttele("CHA-01", "Charrue 4 corps", "Kuhn", "Multi-Master",

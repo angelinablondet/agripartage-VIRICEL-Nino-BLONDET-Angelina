@@ -1,5 +1,7 @@
 package fr.lns.agripartage.atelier;
 
+import fr.lns.agripartage.bon.BonDeTravail;
+import fr.lns.agripartage.facture.Facture;
 import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.salarie.Salarie;
 import jakarta.persistence.CascadeType;
@@ -60,22 +62,45 @@ public class Intervention {
     @OneToMany(mappedBy = "intervention", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PieceUtilisee> piecesUtilisees = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bon_origine_id")
+    private BonDeTravail bonOrigine;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal montantFranchise;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
+
     protected Intervention() {
         // réservé à JPA
     }
 
     public Intervention(String numero, LocalDate date, TypeIntervention type, BigDecimal dureeHeures,
                         String description, Materiel materiel, Salarie intervenant) {
+        this(numero, date, type, dureeHeures, description, materiel, intervenant, null);
+    }
+
+    public Intervention(String numero, LocalDate date, TypeIntervention type, BigDecimal dureeHeures,
+                        String description, Materiel materiel, Salarie intervenant, BonDeTravail bonOrigine) {
         if (date == null || type == null || materiel == null || intervenant == null) {
             throw new IllegalArgumentException("La date, le type, le matériel et l'intervenant sont obligatoires");
         }
         if (dureeHeures == null || dureeHeures.signum() <= 0) {
             throw new IllegalArgumentException("La durée doit être positive");
         }
-        if (type == TypeIntervention.REPARATION_CASSE) {
+        if (type == TypeIntervention.REPARATION_CASSE && bonOrigine == null) {
             throw new IllegalArgumentException(
-                    "Une réparation après casse doit indiquer son bon de travail d'origine (disponible avec F08)");
+                    "Une réparation après casse doit indiquer son bon de travail d'origine");
         }
+        if (type != TypeIntervention.REPARATION_CASSE && bonOrigine != null) {
+            throw new IllegalArgumentException("Seule une réparation après casse a un bon de travail d'origine");
+        }
+        if (bonOrigine != null && !bonOrigine.getMateriel().estLeMemeQue(materiel)) {
+            throw new IllegalArgumentException("Le bon d'origine porte sur un autre matériel");
+        }
+
         this.numero = numero;
         this.date = date;
         this.type = type;
@@ -83,7 +108,32 @@ public class Intervention {
         this.description = description;
         this.materiel = materiel;
         this.intervenant = intervenant;
-        materiel.enregistrer(this);   // garde Materiel.interventions à jour (coutEntretien)
+        this.bonOrigine = bonOrigine;
+        materiel.enregistrer(this);
+    }
+
+    public void appliquerFranchise(BigDecimal montant) {
+        if (type != TypeIntervention.REPARATION_CASSE) {
+            throw new IllegalStateException("Seule une réparation après casse peut avoir une franchise");
+        }
+        if (montant == null || montant.signum() <= 0) {
+            throw new IllegalArgumentException("La franchise doit être strictement positive");
+        }
+        if (estRefacturee()) {
+            throw new IllegalStateException("La franchise " + numero + " est déjà facturée");
+        }
+        this.montantFranchise = montant;
+    }
+
+    public boolean estRefacturee() {
+        return facture != null;
+    }
+
+     public void facturerSur(Facture f) {
+        if (estRefacturee()) {
+            throw new IllegalStateException("La franchise " + numero + " est déjà facturée");
+        }
+        this.facture = f;
     }
 
     /** Retire la pièce du stock et l'ajoute à l'intervention ; cumule si la pièce est déjà utilisée. */
@@ -122,5 +172,8 @@ public class Intervention {
     public String getDescription() { return description; }
     public Materiel getMateriel() { return materiel; }
     public Salarie getIntervenant() { return intervenant; }
+    public BonDeTravail getBonOrigine() { return bonOrigine; }
+    public BigDecimal getMontantFranchise() { return montantFranchise; }
+    public Facture getFacture() { return facture; }
     public List<PieceUtilisee> getPiecesUtilisees() { return Collections.unmodifiableList(piecesUtilisees); }
 }

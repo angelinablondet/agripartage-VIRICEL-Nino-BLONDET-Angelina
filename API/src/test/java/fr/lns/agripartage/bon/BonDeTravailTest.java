@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.lns.agripartage.JeuDeDonnees;
 import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.facture.Facture;
 import fr.lns.agripartage.materiel.Automoteur;
 import fr.lns.agripartage.materiel.OutilAttele;
 import fr.lns.agripartage.reservation.Reservation;
@@ -12,6 +13,7 @@ import fr.lns.agripartage.salarie.Salarie;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -248,7 +250,7 @@ class BonDeTravailTest {
     @Test
     void refuse_de_corriger_un_bon_deja_facture() {
         BonDeTravail bon = bon0412();
-        bon.marquerFacture(1L);
+        new Facture("2026-0214", LocalDate.of(2026, 9, 5), gaec, YearMonth.of(2026, 8)).ajouterBon(bon);
         assertThat(bon.estFacture()).isTrue();
         assertThatThrownBy(() -> bon.corriger(d("20"), "Bessines", null, d("2314.5"), d("2325.0")))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("déjà facturé");
