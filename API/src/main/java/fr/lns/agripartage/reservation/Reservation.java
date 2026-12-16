@@ -58,7 +58,7 @@ public class Reservation {
     @Column(nullable = false, precision = 7, scale = 2)
     private BigDecimal heuresHorsQuota = BigDecimal.ZERO;
 
-    /** Quota sur lequel les heures sont décomptées (nul tant que F07 n'impute pas la réservation). */
+    /** Quota sur lequel les heures sont décomptées (nul si l'exploitation n'en a pas défini). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "quota_id")
     private QuotaAnnuel quota;
@@ -125,10 +125,17 @@ public class Reservation {
             throw new IllegalStateException("Impossible d'annuler : un bon de travail y est rattaché");
         }
         statut = StatutReservation.ANNULEE;
+        heuresHorsQuota = BigDecimal.ZERO;   // elle n'est plus décomptée du quota
     }
 
         public boolean estConfirmee() {
         return statut == StatutReservation.CONFIRMEE;
+    }
+
+    /** Appelée par QuotaAnnuel.imputer, qui vérifie les règles et garde les deux côtés à jour. */
+    public void imputerSur(QuotaAnnuel nouveauQuota, BigDecimal heuresAuDela) {
+        this.quota = nouveauQuota;
+        this.heuresHorsQuota = heuresAuDela;
     }
 
     /** Appelée par BonDeTravail.rattacher pour garder les deux côtés à jour. */

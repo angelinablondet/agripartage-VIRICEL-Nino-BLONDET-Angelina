@@ -22,7 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 class QuotaControllerTest {
 
     private static final QuotaDto MOISSON_2026 =
-            new QuotaDto(1L, 1L, "Moissonneuse", 2026, new BigDecimal("20.00"));
+            new QuotaDto(1L, 1L, "GAEC des Trois Chênes", 1L, "Moissonneuse", 2026, new BigDecimal("20.00"),
+                    new BigDecimal("37.00"), BigDecimal.ZERO, true);
     private static final String CORPS = """
             {"categorieId":1,"annee":2026,"heuresPrevues":20}""";
 
@@ -90,6 +91,23 @@ class QuotaControllerTest {
         mvc.perform(get("/api/exploitations/1/quotas").param("annee", "2026"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].annee").value(2026))
-                .andExpect(jsonPath("$[0].categorieId").value(1));
+                .andExpect(jsonPath("$[0].categorieId").value(1))
+                .andExpect(jsonPath("$[0].heuresConsommees").value(37.00))
+                .andExpect(jsonPath("$[0].heuresRestantes").value(0))
+                .andExpect(jsonPath("$[0].depasse").value(true));
+    }
+
+    @Test
+    void lister_les_quotas_depasses() throws Exception {
+        given(service.depasses(2026)).willReturn(List.of(MOISSON_2026));
+
+        mvc.perform(get("/api/quotas/depasses").param("annee", "2026"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].exploitation").value("GAEC des Trois Chênes"));
+    }
+
+    @Test
+    void les_quotas_depasses_sans_annee_renvoient_400() throws Exception {
+        mvc.perform(get("/api/quotas/depasses")).andExpect(status().isBadRequest());
     }
 }
