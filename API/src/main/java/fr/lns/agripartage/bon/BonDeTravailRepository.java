@@ -12,4 +12,6 @@ public interface BonDeTravailRepository extends JpaRepository<BonDeTravail, Long
     /** Requête dérivée sur une association : bon.redacteur.exploitation, du début à la fin du mois. */
     List<BonDeTravail> findByRedacteurExploitationAndDateBetween(Exploitation exploitation,
                                                                  LocalDate debutMois, LocalDate finMois);
+
+    List<BonDeTravail> findByFactureIsNullAndDateBetween(LocalDate debut, LocalDate fin);
 }
