@@ -14,9 +14,10 @@ Projet BTS SIO SLAM — Limousin Numérique Services · binôme Nino VIRICEL & A
 | `API/src/main/java/fr/lns/agripartage/<fonctionnalité>/` | Code rangé **par fonctionnalité** (`exploitation`, `categorie`, `materiel`, `salarie`…) : entité, énumérations, repository, service, contrôleur et DTO dans le même dossier — voir [décision D2](docs/analyse/decisions.md) |
 | `API/src/main/java/fr/lns/agripartage/commun/` | Ce qui sert à toutes les fonctionnalités : configuration (CORS, OpenAPI) et gestion des erreurs |
 | `API/src/test/java/` | Tests unitaires et tests de persistance (H2), rangés dans les mêmes dossiers que le code testé |
+| [`WEB/`](WEB/) | Site Next.js 16 (React, TypeScript) ; rangement expliqué dans la fiche W00 |
 | [`docs/analyse/`](docs/analyse/) | Analyse des données : MCD, diagramme de classes (sources Mermaid + PDF) |
 | [`docs/API/procedures/`](docs/API/procedures/) | Fiches procédures de l'API (F00 à F11) |
-| [`docs/WEB/procedures/`](docs/WEB/procedures/) | Fiches procédures du site Next.js (W00 à W11), à développer dans `WEB/` — voir [décision D4](docs/analyse/decisions.md) |
+| [`docs/WEB/procedures/`](docs/WEB/procedures/) | Fiches procédures du site Next.js (W00 à W11) — voir [décision D4](docs/analyse/decisions.md) |
 | [`docs/SECURITE-FORGE.md`](docs/SECURITE-FORGE.md) | Mesures de sécurité de la forge GitHub et preuves |
 | [`SECURITY.md`](SECURITY.md) | Signalement d'une vulnérabilité |
 | [`.github/`](.github/) | CI, Dependabot, CODEOWNERS, modèles d'issue et de pull request |
@@ -85,6 +86,25 @@ pièce) et **facturation** (facture mensuelle par exploitation).
 
 *À compléter avec la partie 3 : stratégie `@Inheritance` retenue pour `Materiel`
 (`Automoteur` / `OutilAttele`) et justification.*
+
+## Développer le site
+
+Prérequis : **Node.js 24**. L'API doit tourner pour afficher des données. Depuis le dossier `WEB/` :
+
+```powershell
+Copy-Item .env.example .env.local   # adresse de l'API
+npm ci
+npm run dev
+```
+
+Le site s'ouvre sur <http://localhost:3000>. Avant chaque pull request, comme la CI :
+
+```powershell
+npm run typecheck
+npm run lint
+npx vitest run
+npm run build
+```
 
 ## Méthode de travail
 
