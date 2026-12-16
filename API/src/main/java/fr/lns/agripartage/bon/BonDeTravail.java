@@ -1,6 +1,7 @@
 package fr.lns.agripartage.bon;
 
 import fr.lns.agripartage.exploitation.Agriculteur;
+import fr.lns.agripartage.facture.Facture;
 import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.reservation.Reservation;
 import fr.lns.agripartage.salarie.Salarie;
@@ -67,10 +68,10 @@ public class BonDeTravail {
     @JoinColumn(name = "chauffeur_id")
     private Salarie chauffeur;
 
-    /**
-     * Facture qui reprend ce bon (nul tant qu'il n'est pas facturé).
-     * F10 : remplacer ce champ par {@code @ManyToOne Facture facture} (même colonne facture_id).
-     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
+
     @Column(name = "facture_id")
     private Long factureId;
 
@@ -204,6 +205,28 @@ public class BonDeTravail {
         return factureId != null;
     }
 
+    public void facturerSur(Facture f) {
+        if (estFacture()) {
+            throw new IllegalStateException("Le bon " + numero + " est déjà facturé");
+        }
+        this.facture = f;
+    }
+
+    public BigDecimal prixUnitaireHT() {
+        return materiel.getCategorie().tarifPour(date.getYear()).getPrixUnitaireHT();
+    }
+
+    public BigDecimal montantMachineHT() {
+        return quantite.multiply(prixUnitaireHT()).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public BigDecimal montantChauffeurHT() {
+        if (chauffeur == null) {
+            return BigDecimal.ZERO.setScale(2);
+        }
+        return heuresChauffeur.multiply(tauxHoraireChauffeur).setScale(2, RoundingMode.HALF_UP);
+    }
+    
     /** F10 : appelée quand une facture reprend ce bon (remplacée par un rattachement à Facture). */
     void marquerFacture(Long idFacture) {
         this.factureId = idFacture;
