@@ -8,6 +8,13 @@ updates:
       interval: "weekly"
     labels: ["dependencies"]
 
+  # Dépendances npm du site (WEB/package.json)
+  - package-ecosystem: "npm"
+    directory: "/WEB"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]
+
   # Actions utilisées par les workflows (.github/workflows/)
   - package-ecosystem: "github-actions"
     directory: "/"

@@ -1,5 +1,5 @@
 # Intégration continue (exigence 2.5 du sujet) :
-# compile et teste l'API à chaque pull request vers main.
+# compile et teste l'API (job build) et le site (job web) à chaque pull request vers main.
 # Le job "build" est déclaré comme vérification obligatoire dans la protection de main.
 name: CI
 
@@ -38,3 +38,28 @@ jobs:
 
       - name: Compiler et tester
         run: mvn -B verify
+
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: WEB
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: WEB/package-lock.json
+
+      - name: Vérifier, tester, construire
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npx vitest run
+          npm run build
