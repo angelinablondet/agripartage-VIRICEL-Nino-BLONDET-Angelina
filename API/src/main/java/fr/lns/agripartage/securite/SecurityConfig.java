@@ -57,6 +57,9 @@ public class SecurityConfig {
                                 AccessDeniedHandler interdit) throws Exception {
         http
             .cors(Customizer.withDefaults())   // règles de CorsConfig
+            // Une attaque CSRF profite d'un cookie envoyé tout seul par le navigateur. L'API n'en utilise aucun :
+            // le jeton est ajouté à la main dans un en-tête. À revoir si l'API se met un jour à utiliser un cookie.
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // La PREMIÈRE règle qui correspond s'applique : du plus précis au plus général.
             .authorizeHttpRequests(auth -> auth
