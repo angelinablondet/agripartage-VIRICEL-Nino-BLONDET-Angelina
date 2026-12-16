@@ -1,5 +1,7 @@
 package fr.lns.agripartage.atelier;
 
+import fr.lns.agripartage.bon.BonDeTravail;
+import fr.lns.agripartage.bon.BonDeTravailRepository;
 import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.materiel.MaterielRepository;
@@ -17,13 +19,16 @@ public class InterventionService {
     private final PieceRepository pieces;
     private final MaterielRepository materiels;
     private final SalarieRepository salaries;
+    private final BonDeTravailRepository bons;
 
     public InterventionService(InterventionRepository interventions, PieceRepository pieces,
-                               MaterielRepository materiels, SalarieRepository salaries) {
+                               MaterielRepository materiels, SalarieRepository salaries,
+                               BonDeTravailRepository bons) {
         this.interventions = interventions;
         this.pieces = pieces;
         this.materiels = materiels;
         this.salaries = salaries;
+        this.bons = bons;
     }
 
     /** Toutes les interventions, ou celles d'un matériel (materielId non nul), les plus récentes d'abord. */
@@ -48,8 +53,11 @@ public class InterventionService {
                 .orElseThrow(() -> new RessourceIntrouvableException("Matériel", demande.materielId()));
         Salarie intervenant = salaries.findById(demande.intervenantId())
                 .orElseThrow(() -> new RessourceIntrouvableException("Salarié", demande.intervenantId()));
+        BonDeTravail bonOrigine = demande.bonOrigineId() == null ? null : bons.findById(demande.bonOrigineId())
+                .orElseThrow(() -> new RessourceIntrouvableException("Bon de travail", demande.bonOrigineId()));
+        // Les règles de la casse (bon obligatoire, même matériel) sont dans l'entité.
         Intervention intervention = new Intervention(demande.numero(), demande.date(), demande.type(),
-                demande.dureeHeures(), demande.description(), materiel, intervenant);
+                demande.dureeHeures(), demande.description(), materiel, intervenant, bonOrigine);
         return InterventionDto.depuis(interventions.save(intervention));
     }
 
@@ -60,6 +68,13 @@ public class InterventionService {
                 .orElseThrow(() -> new RessourceIntrouvableException("Pièce", demande.pieceId()));
         intervention.utiliserPiece(piece, demande.quantite());
         interventions.flush();   // écrit la nouvelle ligne pour que son identifiant existe avant la conversion
+        return InterventionDto.depuis(intervention);
+    }
+
+    /** Franchise d'une casse : modifiable tant qu'elle n'est pas facturée (F10). */
+    public InterventionDto appliquerFranchise(Long interventionId, Franchise demande) {
+        Intervention intervention = charger(interventionId);
+        intervention.appliquerFranchise(demande.montant());
         return InterventionDto.depuis(intervention);
     }
 

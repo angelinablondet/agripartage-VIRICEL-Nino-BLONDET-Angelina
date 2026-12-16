@@ -25,7 +25,8 @@ import java.util.List;
 /**
  * Intervention de l'atelier sur un matériel, faite par un salarié.
  * <p>
- * La réparation après casse (bon de travail d'origine, franchise) est ajoutée avec F08.
+ * Une réparation après casse indique le bon de travail pendant lequel elle a eu lieu ; sa franchise est
+ * refacturée à l'exploitation de ce bon (F10).
  */
 @Entity
 public class Intervention {
@@ -129,7 +130,7 @@ public class Intervention {
         return facture != null;
     }
 
-     public void facturerSur(Facture f) {
+    public void facturerSur(Facture f) {
         if (estRefacturee()) {
             throw new IllegalStateException("La franchise " + numero + " est déjà facturée");
         }
