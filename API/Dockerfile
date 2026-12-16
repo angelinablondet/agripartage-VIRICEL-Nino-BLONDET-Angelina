@@ -1,5 +1,5 @@
 # ---------- Étape 1 : compilation avec Maven (JDK 27, bytecode Java 21 via java.version du pom) ----------
-FROM maven:3.10.0-eclipse-temurin-27 AS build
+FROM maven:3-eclipse-temurin-26 AS build
 WORKDIR /workspace
 
 # Les dépendances sont mises en cache tant que le pom.xml ne change pas
