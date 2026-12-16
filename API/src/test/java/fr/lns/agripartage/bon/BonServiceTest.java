@@ -7,6 +7,7 @@ import fr.lns.agripartage.JeuDeDonnees;
 import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.facture.Facture;
 import fr.lns.agripartage.materiel.Automoteur;
 import fr.lns.agripartage.materiel.OutilAttele;
 import fr.lns.agripartage.reservation.Reservation;
@@ -162,7 +163,11 @@ class BonServiceTest {
     @Test
     void corriger_un_bon_deja_facture_est_refuse() {
         BonDetail bon = service.saisir(bon0412(new BigDecimal("2323.0")));
-        bons.findById(bon.id()).orElseThrow().marquerFacture(1L);
+        Facture facture = em.persist(
+                new Facture("2026-0214", LocalDate.of(2026, 9, 5), gaec, YearMonth.of(2026, 8)));
+        facture.ajouterBon(bons.findById(bon.id()).orElseThrow());
+        em.flush();
+        em.clear();   // relit le bon en base : la clé étrangère facture_id a bien été écrite
 
         assertThatThrownBy(() -> service.corriger(bon.id(), new BonModification(new BigDecimal("20"),
                 "Bessines", null, new BigDecimal("2314.5"), new BigDecimal("2325.0"))))

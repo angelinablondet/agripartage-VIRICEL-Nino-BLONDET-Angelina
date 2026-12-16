@@ -61,7 +61,7 @@ class FactureTest {
         bon0412.affecterChauffeur(JeuDeDonnees.thomasBrousse(), d("8.5"));
         Intervention casse = new Intervention("A-2026-087", LocalDate.of(2026, 8, 16),
                 TypeIntervention.REPARATION_CASSE, d("3.5"), "Remplacement de la courroie du batteur",
-                moi01, JeuDeDonnees.kevinFaure());
+                moi01, JeuDeDonnees.kevinFaure(), bon0412);
         casse.appliquerFranchise(d("150.00"));
 
         Facture facture = factureAout();
@@ -158,7 +158,7 @@ class FactureTest {
     private Intervention casseAvecFranchise(BonDeTravail bon, String montant) {
         Intervention casse = new Intervention("A-2026-087", LocalDate.of(2026, 8, 16),
                 TypeIntervention.REPARATION_CASSE, d("3.5"), "Courroie", moi01,
-                JeuDeDonnees.kevinFaure());
+                JeuDeDonnees.kevinFaure(), bon);
         if (montant != null) {
             casse.appliquerFranchise(d(montant));
         }

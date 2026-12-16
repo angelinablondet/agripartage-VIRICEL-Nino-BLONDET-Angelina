@@ -68,12 +68,10 @@ public class BonDeTravail {
     @JoinColumn(name = "chauffeur_id")
     private Salarie chauffeur;
 
+    /** Facture qui reprend ce bon (nul tant qu'il n'est pas facturé). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "facture_id")
     private Facture facture;
-
-    @Column(name = "facture_id")
-    private Long factureId;
 
     protected BonDeTravail() {
         // réservé à JPA
@@ -202,7 +200,7 @@ public class BonDeTravail {
     }
 
     public boolean estFacture() {
-        return factureId != null;
+        return facture != null;
     }
 
     public void facturerSur(Facture f) {
@@ -225,11 +223,6 @@ public class BonDeTravail {
             return BigDecimal.ZERO.setScale(2);
         }
         return heuresChauffeur.multiply(tauxHoraireChauffeur).setScale(2, RoundingMode.HALF_UP);
-    }
-    
-    /** F10 : appelée quand une facture reprend ce bon (remplacée par un rattachement à Facture). */
-    void marquerFacture(Long idFacture) {
-        this.factureId = idFacture;
     }
 
     public Long getId() {
@@ -288,7 +281,7 @@ public class BonDeTravail {
         return chauffeur;
     }
 
-    public Long getFactureId() {
-        return factureId;
+    public Facture getFacture() {
+        return facture;
     }
 }
