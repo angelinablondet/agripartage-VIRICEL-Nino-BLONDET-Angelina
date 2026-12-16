@@ -83,3 +83,19 @@ comme dans l'API (D2).
 - Le site n'a pas besoin de CORS ; la configuration CORS de l'API reste utile à Swagger UI.
 - Les règles de gestion restent dans l'API : le site affiche ses messages d'erreur sans les recopier.
 - Les commentaires de l'API qui citent encore un « site PHP » sont à corriger dans la fiche W01.
+
+## D5 — Les heures hors quota sont figées à la confirmation (F07)
+
+**Contexte.** Un quota peut être dépassé par plusieurs réservations. Il faut savoir laquelle porte les
+heures en trop, et ce qui se passe si l'une d'elles est annulée.
+
+**Décision.** Les heures hors quota d'une réservation sont calculées quand elle est confirmée, dans
+l'ordre des confirmations, puis conservées. Les heures consommées et restantes du quota sont, elles,
+recalculées à chaque lecture à partir des réservations confirmées.
+
+**Conséquences.**
+- Annuler une réservation rend ses heures au quota et remet ses heures hors quota à zéro, mais ne modifie
+  pas les heures hors quota des autres réservations déjà confirmées.
+- Un quota défini après coup ne reprend pas les réservations déjà confirmées : il faut définir les quotas
+  de l'année avant les premières réservations.
+- Une réservation à cheval sur deux années compte sur l'année de son début.

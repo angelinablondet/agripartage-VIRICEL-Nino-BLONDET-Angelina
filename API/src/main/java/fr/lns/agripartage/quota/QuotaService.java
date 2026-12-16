@@ -36,6 +36,14 @@ public class QuotaService {
         return trouves.stream().map(QuotaDto::depuis).toList();   // conversion DANS la transaction
     }
 
+    /** Quotas dépassés d'une année, toutes exploitations confondues. */
+    @Transactional(readOnly = true)
+    public List<QuotaDto> depasses(int annee) {
+        return quotas.findByAnneeOrderByExploitationRaisonSocialeAscCategorieLibelleAsc(annee).stream()
+                .filter(QuotaAnnuel::estDepasse)
+                .map(QuotaDto::depuis).toList();
+    }
+
     public QuotaDto definir(Long exploitationId, QuotaCreation demande) {
         Exploitation exploitation = exploitations.findById(exploitationId)
                 .orElseThrow(() -> new RessourceIntrouvableException("Exploitation", exploitationId));

@@ -4,6 +4,7 @@ import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.AgriculteurRepository;
 import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.materiel.MaterielRepository;
+import fr.lns.agripartage.quota.QuotaAnnuelRepository;
 import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,12 +18,14 @@ public class ReservationService {
     private final ReservationRepository reservations;
     private final MaterielRepository materiels;
     private final AgriculteurRepository agriculteurs;
+    private final QuotaAnnuelRepository quotas;
 
     public ReservationService(ReservationRepository reservations, MaterielRepository materiels,
-                              AgriculteurRepository agriculteurs) {
+                              AgriculteurRepository agriculteurs, QuotaAnnuelRepository quotas) {
         this.reservations = reservations;
         this.materiels = materiels;
         this.agriculteurs = agriculteurs;
+        this.quotas = quotas;
     }
 
     /** Planning trié par début ; chaque filtre est facultatif. */
@@ -61,7 +64,9 @@ public class ReservationService {
                 StatutReservation.CONFIRMEE, r.getId(), r.getDebut(), r.getFin());
         // 3. La règle métier reste dans l'entité.
         r.confirmer(conflits);
-        // 4. F07 (Nino) : imputation sur le quota de l'exploitation, s'il existe.
+        // 4. Décompte sur le quota de l'exploitation, s'il existe (année du début de la réservation).
+        quotas.findByExploitationAndCategorieAndAnnee(r.getDemandeur().getExploitation(),
+                materiel.getCategorie(), r.getDebut().getYear()).ifPresent(quota -> quota.imputer(r));
         return ReservationDto.depuis(r);
     }
 
