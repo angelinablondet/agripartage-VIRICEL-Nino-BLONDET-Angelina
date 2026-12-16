@@ -45,6 +45,12 @@ public class InterventionController {
         return service.utiliserPiece(id, demande);
     }
 
+    /** Franchise refacturée à l'exploitation chez qui la casse a eu lieu (casse uniquement). */
+    @PostMapping("/api/interventions/{id}/franchise")
+    public InterventionDto appliquerFranchise(@PathVariable Long id, @Valid @RequestBody Franchise demande) {
+        return service.appliquerFranchise(id, demande);
+    }
+
     /** Coût d'entretien d'un matériel sur une année (pièces de toutes ses interventions). */
     @GetMapping("/api/materiels/{materielId}/cout-entretien")
     public CoutEntretienDto coutEntretien(@PathVariable Long materielId, @RequestParam int annee) {

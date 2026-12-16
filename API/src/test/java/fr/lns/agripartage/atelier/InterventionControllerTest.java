@@ -29,7 +29,7 @@ class InterventionControllerTest {
 
     private static final InterventionDto CREEE = new InterventionDto(1L, "A-2026-087", LocalDate.of(2026, 8, 16),
             TypeIntervention.REPARATION_PANNE, new BigDecimal("3.5"), "Courroie du batteur", 1L, "MOI-01",
-            2L, "Kévin Faure", List.of(), BigDecimal.ZERO);
+            2L, "Kévin Faure", List.of(), BigDecimal.ZERO, null, null, null, false);
 
     @Autowired
     private MockMvc mvc;
@@ -58,11 +58,44 @@ class InterventionControllerTest {
     @Test
     void une_casse_sans_bon_renvoie_400() throws Exception {
         given(service.creer(any())).willThrow(new IllegalArgumentException(
-                "Une réparation après casse doit indiquer son bon de travail d'origine (disponible avec F08)"));
+                "Une réparation après casse doit indiquer son bon de travail d'origine"));
 
         mvc.perform(post("/api/interventions").contentType(MediaType.APPLICATION_JSON)
                         .content(FICHE.replace("REPARATION_PANNE", "REPARATION_CASSE")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void appliquer_une_franchise_renvoie_200() throws Exception {
+        given(service.appliquerFranchise(1L, new Franchise(new BigDecimal("150.00"))))
+                .willReturn(new InterventionDto(1L, "A-2026-087", LocalDate.of(2026, 8, 16),
+                        TypeIntervention.REPARATION_CASSE, new BigDecimal("3.5"), null, 1L, "MOI-01",
+                        2L, "Kévin Faure", List.of(), BigDecimal.ZERO, 5L, "0412", new BigDecimal("150.00"), false));
+
+        mvc.perform(post("/api/interventions/1/franchise").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"montant\":150.00}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bonOrigine").value("0412"))
+                .andExpect(jsonPath("$.montantFranchise").value(150.00));
+    }
+
+    @Test
+    void une_franchise_nulle_ou_absente_renvoie_400() throws Exception {
+        mvc.perform(post("/api/interventions/1/franchise").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"montant\":0}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/interventions/1/franchise").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void une_franchise_hors_casse_renvoie_409() throws Exception {
+        given(service.appliquerFranchise(eq(1L), any())).willThrow(
+                new IllegalStateException("Seule une réparation après casse peut avoir une franchise"));
+
+        mvc.perform(post("/api/interventions/1/franchise").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"montant\":150.00}"))
+                .andExpect(status().isConflict());
     }
 
     @Test
@@ -71,7 +104,8 @@ class InterventionControllerTest {
                 new BigDecimal("186.40"), new BigDecimal("186.40"));
         given(service.utiliserPiece(eq(1L), any())).willReturn(new InterventionDto(1L, "A-2026-087",
                 LocalDate.of(2026, 8, 16), TypeIntervention.REPARATION_PANNE, new BigDecimal("3.5"), null,
-                1L, "MOI-01", 2L, "Kévin Faure", List.of(ligne), new BigDecimal("186.40")));
+                1L, "MOI-01", 2L, "Kévin Faure", List.of(ligne), new BigDecimal("186.40"),
+                null, null, null, false));
 
         mvc.perform(post("/api/interventions/1/pieces").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"pieceId\":1,\"quantite\":1}"))
