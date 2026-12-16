@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Corps JSON de POST /api/interventions. */
+/** Corps JSON de POST /api/interventions ; bonOrigineId est obligatoire pour une casse, interdit sinon. */
 public record InterventionCreation(
         @NotBlank @Pattern(regexp = "A-\\d{4}-\\d{3}", message = "format A-AAAA-NNN attendu (ex. A-2026-087)") String numero,
         @NotNull @PastOrPresent LocalDate date,
@@ -18,5 +18,6 @@ public record InterventionCreation(
         @NotNull @Positive @Digits(integer = 3, fraction = 2) BigDecimal dureeHeures,
         @Size(max = 1000) String description,
         @NotNull Long materielId,
-        @NotNull Long intervenantId) {
+        @NotNull Long intervenantId,
+        Long bonOrigineId) {
 }
