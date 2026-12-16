@@ -59,16 +59,18 @@ public class FactureService {
         List<Facture> creees = new ArrayList<>();
         for (List<BonDeTravail> bonsExploitation : parExploitation.values()) {
             Exploitation exploitation = bonsExploitation.get(0).getRedacteur().getExploitation();
-            Facture facture = new Facture(formater(dateEmission.getYear(), sequence++), dateEmission,
-                    exploitation, mois);
+            // Enregistrée AVANT d'y rattacher les bons : sinon la recherche des franchises (étape 4) obligerait
+            // Hibernate à écrire des bons liés à une facture absente de la base.
+            // La contrainte unique sur le numéro refuse une génération concurrente.
+            Facture facture = factures.save(new Facture(formater(dateEmission.getYear(), sequence++), dateEmission,
+                    exploitation, mois));
             bonsExploitation.forEach(facture::ajouterBon);
-            // les franchises de casse (non refacturées) des bons facturés
+            // 4. Les franchises de casse (non refacturées) des bons facturés
             for (Intervention casse : interventions
                     .findByBonOrigineInAndMontantFranchiseIsNotNullAndFactureIsNull(bonsExploitation)) {
                 facture.ajouterFranchise(casse);
             }
-            // 4. Enregistrer : la contrainte unique sur le numéro refuse une génération concurrente
-            creees.add(factures.save(facture));
+            creees.add(facture);
         }
         return creees.stream().map(FactureDto::depuis).toList();
     }
