@@ -10,6 +10,7 @@ import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.reservation.ReservationDemande;
 import fr.lns.agripartage.reservation.ReservationDto;
 import fr.lns.agripartage.reservation.ReservationService;
+import fr.lns.agripartage.securite.Acces;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** Confirmer une réservation décompte le quota : les deux vrais services, sur H2. */
 @DataJpaTest
@@ -25,6 +27,10 @@ import org.springframework.context.annotation.Import;
 class DecompteQuotaTest {
 
     private static final LocalDateTime DEBUT = LocalDateTime.of(2026, 8, 13, 7, 0);
+
+    /** Simulé : les droits sont testés dans DroitsTest. */
+    @MockitoBean
+    private Acces acces;
 
     @Autowired
     private TestEntityManager em;

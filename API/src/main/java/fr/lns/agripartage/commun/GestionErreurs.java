@@ -4,6 +4,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -61,6 +65,29 @@ public class GestionErreurs {
     public ProblemDetail doublon(DataIntegrityViolationException ex) {
         // On ne renvoie PAS le message SQL : il révèle la structure de la base.
         return probleme(HttpStatus.CONFLICT, "Conflit", "Cette valeur existe déjà");
+    }
+
+    /** Connexion refusée : le même message que l'identifiant soit inconnu ou le mot de passe faux. */
+    @ExceptionHandler(BadCredentialsException.class)
+    public ProblemDetail connexionRefusee(BadCredentialsException ex) {
+        return probleme(HttpStatus.UNAUTHORIZED, "Connexion refusée", ex.getMessage());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail nonConnecte(AuthenticationException ex) {
+        return probleme(HttpStatus.UNAUTHORIZED, "Connexion requise", "Jeton absent, invalide ou expiré");
+    }
+
+    /** Refus selon les données : le message vient de nos services (Acces). */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail interdit(AccessDeniedException ex) {
+        return probleme(HttpStatus.FORBIDDEN, "Action interdite", ex.getMessage());
+    }
+
+    /** Refus selon le rôle : le message d'origine est celui de Spring, en anglais. */
+    @ExceptionHandler(AuthorizationDeniedException.class)
+    public ProblemDetail roleInsuffisant(AuthorizationDeniedException ex) {
+        return probleme(HttpStatus.FORBIDDEN, "Action interdite", "Votre rôle ne permet pas cette action");
     }
 
     private ProblemDetail probleme(HttpStatus statut, String titre, String detail) {

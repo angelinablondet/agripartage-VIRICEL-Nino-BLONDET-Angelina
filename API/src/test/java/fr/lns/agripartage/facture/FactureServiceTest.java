@@ -11,6 +11,7 @@ import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.exploitation.Exploitation;
 import fr.lns.agripartage.materiel.Automoteur;
+import fr.lns.agripartage.securite.Acces;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -21,10 +22,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 
 /** Rejoue l'essai Swagger de la fiche F10 : la facture d'août du GAEC (document E). */
 @DataJpaTest
-@Import(FactureService.class)
+@Import({FactureService.class, Acces.class})
+@WithMockUser(roles = "GESTION")
 class FactureServiceTest {
 
     private static final YearMonth AOUT = YearMonth.of(2026, 8);

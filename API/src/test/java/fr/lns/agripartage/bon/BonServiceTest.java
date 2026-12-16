@@ -12,6 +12,7 @@ import fr.lns.agripartage.materiel.Automoteur;
 import fr.lns.agripartage.materiel.OutilAttele;
 import fr.lns.agripartage.reservation.Reservation;
 import fr.lns.agripartage.salarie.Salarie;
+import fr.lns.agripartage.securite.Acces;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,11 +24,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** Rejoue l'essai Swagger de la fiche F08 : le bon 0412 du document C. */
 @DataJpaTest
 @Import(BonService.class)
 class BonServiceTest {
+
+    /** Simulé : les droits sont testés dans DroitsTest. */
+    @MockitoBean
+    private Acces acces;
 
     @Autowired
     private TestEntityManager em;

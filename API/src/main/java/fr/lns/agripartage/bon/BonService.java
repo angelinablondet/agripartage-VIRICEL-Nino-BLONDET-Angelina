@@ -11,6 +11,7 @@ import fr.lns.agripartage.reservation.Reservation;
 import fr.lns.agripartage.reservation.ReservationRepository;
 import fr.lns.agripartage.salarie.Salarie;
 import fr.lns.agripartage.salarie.SalarieRepository;
+import fr.lns.agripartage.securite.Acces;
 import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
@@ -27,16 +28,18 @@ public class BonService {
     private final ReservationRepository reservations;
     private final SalarieRepository salaries;
     private final ExploitationRepository exploitations;
+    private final Acces acces;
 
     public BonService(BonDeTravailRepository bons, MaterielRepository materiels,
                       AgriculteurRepository agriculteurs, ReservationRepository reservations,
-                      SalarieRepository salaries, ExploitationRepository exploitations) {
+                      SalarieRepository salaries, ExploitationRepository exploitations, Acces acces) {
         this.bons = bons;
         this.materiels = materiels;
         this.agriculteurs = agriculteurs;
         this.reservations = reservations;
         this.salaries = salaries;
         this.exploitations = exploitations;
+        this.acces = acces;
     }
 
     /** Bons d'une exploitation sur un mois, triés par date puis par numéro. */
@@ -44,6 +47,7 @@ public class BonService {
     public List<BonDetail> lister(Long exploitationId, YearMonth mois) {
         Exploitation exploitation = exploitations.findById(exploitationId)
                 .orElseThrow(() -> new RessourceIntrouvableException("Exploitation", exploitationId));
+        acces.exigerSonExploitation(exploitation);
         return bons.findByRedacteurExploitationAndDateBetween(exploitation, mois.atDay(1), mois.atEndOfMonth())
                 .stream()
                 .sorted(Comparator.comparing(BonDeTravail::getDate).thenComparing(BonDeTravail::getNumero))
@@ -53,7 +57,9 @@ public class BonService {
 
     @Transactional(readOnly = true)
     public BonDetail detail(Long id) {
-        return BonDetail.depuis(charger(id));
+        BonDeTravail bon = charger(id);
+        acces.exigerSonExploitation(bon.getRedacteur().getExploitation());
+        return BonDetail.depuis(bon);
     }
 
     public BonDetail saisir(BonCreation c) {
@@ -68,6 +74,7 @@ public class BonService {
         Agriculteur redacteur = agriculteurs.findById(c.redacteurId())
                 .orElseThrow(() -> new RessourceIntrouvableException("Agriculteur", c.redacteurId()));
 
+        acces.exigerSoiMeme(redacteur, "Vous ne pouvez saisir que vos propres bons");
         BonDeTravail bon = new BonDeTravail(c.numero(), c.date(), materiel, redacteur,
                 c.quantite(), c.commune(), c.compteurDepart(), c.compteurRetour());
         bon.noter(c.observations());
@@ -92,6 +99,7 @@ public class BonService {
     /** Refus (IllegalStateException -> 409) si le bon est déjà facturé : règle dans l'entité. */
     public BonDetail corriger(Long id, BonModification m) {
         BonDeTravail bon = charger(id);
+        acces.exigerSoiMeme(bon.getRedacteur(), "Vous ne pouvez corriger que vos propres bons");
         bon.corriger(m.quantite(), m.commune(), m.observations(), m.compteurDepart(), m.compteurRetour());
         Materiel materiel = bon.getMateriel();
         if (materiel.aUnCompteurHoraire() && bon.getCompteurRetour().compareTo(materiel.getCompteurHoraire()) > 0) {

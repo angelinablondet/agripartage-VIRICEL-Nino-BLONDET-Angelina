@@ -6,6 +6,8 @@ import fr.lns.agripartage.bon.BonDeTravail;
 import fr.lns.agripartage.bon.BonDeTravailRepository;
 import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import fr.lns.agripartage.exploitation.Exploitation;
+import fr.lns.agripartage.securite.Acces;
+import fr.lns.agripartage.securite.Role;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -15,6 +17,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,12 +30,14 @@ public class FactureService {
     private final FactureRepository factures;
     private final BonDeTravailRepository bons;
     private final InterventionRepository interventions;
+    private final Acces acces;
 
     public FactureService(FactureRepository factures, BonDeTravailRepository bons,
-                          InterventionRepository interventions) {
+                          InterventionRepository interventions, Acces acces) {
         this.factures = factures;
         this.bons = bons;
         this.interventions = interventions;
+        this.acces = acces;
     }
 
     /** Génère les factures du mois, émises aujourd'hui. */
@@ -75,14 +80,24 @@ public class FactureService {
         return creees.stream().map(FactureDto::depuis).toList();
     }
 
+    /** Un agriculteur ne voit que les factures de son exploitation, même s'il ne la précise pas. */
     @Transactional(readOnly = true)
     public List<FactureDto> lister(Long exploitationId, StatutFacture statut) {
-        return factures.rechercher(exploitationId, statut).stream().map(FactureDto::depuis).toList();
+        Long visible = exploitationId;
+        if (!acces.aLeRole(Role.GESTION)) {
+            visible = acces.agriculteurConnecte().getExploitation().getId();
+            if (exploitationId != null && !exploitationId.equals(visible)) {
+                throw new AccessDeniedException("Ces données concernent une autre exploitation");
+            }
+        }
+        return factures.rechercher(visible, statut).stream().map(FactureDto::depuis).toList();
     }
 
     @Transactional(readOnly = true)
     public FactureDetail detail(String numero) {
-        return FactureDetail.depuis(charger(numero));
+        Facture facture = charger(numero);
+        acces.exigerSonExploitation(facture.getExploitation());
+        return FactureDetail.depuis(facture);
     }
 
     /** Refus (IllegalStateException -> 409) si la facture est déjà payée : règle dans l'entité. */

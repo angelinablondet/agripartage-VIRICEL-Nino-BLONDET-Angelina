@@ -99,3 +99,24 @@ recalculées à chaque lecture à partir des réservations confirmées.
 - Un quota défini après coup ne reprend pas les réservations déjà confirmées : il faut définir les quotas
   de l'année avant les premières réservations.
 - Une réservation à cheval sur deux années compte sur l'année de son début.
+
+## D6 — Les droits sont vérifiés à deux endroits, et un compte est relié à son agriculteur (F11)
+
+**Contexte.** Certains droits ne dépendent que du rôle (« la gestion génère les factures »), d'autres des
+données (« seul le responsable de ce matériel confirme »). La fiche F11 proposait de reconnaître
+l'agriculteur connecté en comparant son adresse e-mail à l'identifiant.
+
+**Décision.**
+- Les droits par rôle sont tous dans `SecurityConfig` ; les droits liés aux données sont dans les services,
+  avec la classe `Acces`.
+- `Utilisateur` est relié à `Agriculteur` par une association, et non par l'e-mail : celui-ci est
+  facultatif et rien n'empêche deux agriculteurs d'avoir le même.
+- Une écriture qui n'est pas citée dans `SecurityConfig` est réservée à `GESTION`.
+- Le premier compte `GESTION` est créé au démarrage à partir du `.env`, seulement si la base n'a aucun compte.
+
+**Conséquences.**
+- La gestion peut agir pour un adhérent (réservation, bon), mais ne peut pas confirmer une réservation.
+- Le rôle est écrit dans le jeton : un changement de rôle ne prend effet qu'à la connexion suivante (2 h au plus).
+- Le président qui est aussi responsable d'un matériel a besoin de deux comptes.
+- Il n'existe pas encore de route pour changer un mot de passe ou désactiver un compte, ni de limite au
+  nombre d'essais de connexion : à ajouter avant une mise en production.

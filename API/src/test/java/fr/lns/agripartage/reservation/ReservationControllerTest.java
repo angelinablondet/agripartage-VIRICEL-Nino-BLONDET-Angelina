@@ -10,17 +10,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.lns.agripartage.commun.RessourceIntrouvableException;
+import fr.lns.agripartage.securite.SecurityConfig;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest({ReservationController.class, MaterielReservationController.class})
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "GESTION")
 class ReservationControllerTest {
 
     private static ReservationDto reservation(Long id, StatutReservation statut) {
@@ -67,6 +72,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "RESPONSABLE")
     void confirmer_renvoie_200() throws Exception {
         given(service.confirmer(1L)).willReturn(reservation(1L, StatutReservation.CONFIRMEE));
 
@@ -76,6 +82,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "RESPONSABLE")
     void confirmer_en_conflit_renvoie_409_avec_le_detail() throws Exception {
         given(service.confirmer(2L)).willThrow(new IllegalStateException(
                 "Chevauchement avec une réservation confirmée du 2026-08-13T07:00 au 2026-08-14T20:00"));
@@ -98,6 +105,7 @@ class ReservationControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "RESPONSABLE")
     void une_reservation_inconnue_renvoie_404() throws Exception {
         given(service.confirmer(99L)).willThrow(new RessourceIntrouvableException("Réservation", 99L));
 
