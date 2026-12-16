@@ -6,7 +6,8 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Autorise les appels navigateur venant de Swagger UI et du site PHP (dossier WEB/).
+ * Autorise les appels navigateur venant de Swagger UI.
+ * Le site Next.js (dossier WEB/) n'en a pas besoin : c'est son serveur qui appelle l'API.
  * Les origines viennent de la propriété app.cors.allowed-origins,
  * surchargée par la variable d'environnement APP_CORS_ALLOWED_ORIGINS.
  */

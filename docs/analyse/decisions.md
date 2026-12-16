@@ -82,7 +82,6 @@ comme dans l'API (D2).
 - L'adresse de l'API et le futur jeton de connexion (F11) ne sont pas exposés au JavaScript du navigateur.
 - Le site n'a pas besoin de CORS ; la configuration CORS de l'API reste utile à Swagger UI.
 - Les règles de gestion restent dans l'API : le site affiche ses messages d'erreur sans les recopier.
-- Les commentaires de l'API qui citent encore un « site PHP » sont à corriger dans la fiche W01.
 
 ## D5 — Les heures hors quota sont figées à la confirmation (F07)
 
