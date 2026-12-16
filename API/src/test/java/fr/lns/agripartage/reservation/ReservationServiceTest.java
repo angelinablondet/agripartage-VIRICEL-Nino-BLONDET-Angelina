@@ -4,10 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.lns.agripartage.JeuDeDonnees;
+import fr.lns.agripartage.commun.RessourceIntrouvableException;
 import fr.lns.agripartage.exploitation.Agriculteur;
 import fr.lns.agripartage.materiel.Automoteur;
 import fr.lns.agripartage.materiel.EtatMateriel;
-import fr.lns.agripartage.commun.RessourceIntrouvableException;
+import fr.lns.agripartage.securite.Acces;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,11 +16,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** Rejoue l'essai Swagger de la fiche F06 : le conflit du document B. */
 @DataJpaTest
 @Import(ReservationService.class)
 class ReservationServiceTest {
+
+    /** Simulé : les droits sont testés dans DroitsTest. */
+    @MockitoBean
+    private Acces acces;
 
     @Autowired
     private TestEntityManager em;

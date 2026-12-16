@@ -13,17 +13,20 @@ import fr.lns.agripartage.quota.QuotaController;
 import fr.lns.agripartage.quota.QuotaService;
 import fr.lns.agripartage.salarie.SalarieController;
 import fr.lns.agripartage.salarie.SalarieService;
+import fr.lns.agripartage.securite.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Toute erreur 400 explique le problème, en français : le site affiche le champ « detail » tel quel. */
 @WebMvcTest({SalarieController.class, QuotaController.class, MaterielController.class})
-@Import(LangueConfig.class)
+@Import({LangueConfig.class, SecurityConfig.class})
+@WithMockUser(roles = "GESTION")
 class MessagesErreurTest {
 
     @Autowired

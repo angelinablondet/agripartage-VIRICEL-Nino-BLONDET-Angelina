@@ -45,7 +45,7 @@ La même commande est lancée par l'intégration continue à chaque pull request
 Depuis le dossier `API/` :
 
 ```powershell
-Copy-Item .env.example .env   # puis renseigner les mots de passe dans .env
+Copy-Item .env.example .env   # puis renseigner les valeurs obligatoires dans .env
 docker compose up -d --build
 ```
 
@@ -66,8 +66,30 @@ Pour lancer l'API hors Docker (base PostgreSQL du compose déjà démarrée) :
 $env:SPRING_DATASOURCE_USERNAME = "agripartage"
 $env:SPRING_DATASOURCE_PASSWORD = "<mot de passe du .env>"
 $env:SPRING_JPA_HIBERNATE_DDL_AUTO = "update"
+$env:JWT_SECRET = "<JWT_SECRET du .env>"
+$env:ADMIN_MOT_DE_PASSE = "<ADMIN_MOT_DE_PASSE du .env>"
 mvn spring-boot:run
 ```
+
+### Se connecter
+
+Toutes les routes demandent un jeton, sauf `/actuator/health`, `/v3/api-docs` et la connexion.
+
+1. Au premier démarrage, l'API crée le compte `gestion` (`ADMIN_IDENTIFIANT`) avec le mot de passe
+   `ADMIN_MOT_DE_PASSE` du `.env` (12 caractères minimum).
+2. Dans Swagger UI, appeler `POST /api/auth/connexion`, copier le `jeton` reçu (valable 2 h), puis le
+   coller dans le bouton **Authorize**.
+3. Créer les autres comptes avec `POST /api/utilisateurs`.
+
+| Rôle | Droits |
+|---|---|
+| `ADHERENT` | Demander et annuler ses réservations, saisir et corriger ses bons, lire les bons et les factures de son exploitation |
+| `RESPONSABLE` | Comme `ADHERENT`, et confirmer les réservations des matériels dont il est responsable |
+| `ATELIER` | Interventions, pièces, état du matériel, lecture de tous les bons |
+| `GESTION` | Tout, sauf confirmer une réservation à la place du responsable |
+
+Les autres lectures (planning, matériel, tarifs, adhérents, quotas) sont ouvertes à tout utilisateur
+connecté. Voir la [décision D6](docs/analyse/decisions.md).
 
 ## Modèle de données
 
