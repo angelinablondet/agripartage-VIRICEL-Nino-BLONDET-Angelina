@@ -79,15 +79,20 @@ public class Intervention {
 
     public Intervention(String numero, LocalDate date, TypeIntervention type, BigDecimal dureeHeures,
                         String description, Materiel materiel, Salarie intervenant) {
+        this(numero, date, type, dureeHeures, description, materiel, intervenant, null);
+    }
+
+    public Intervention(String numero, LocalDate date, TypeIntervention type, BigDecimal dureeHeures,
+                        String description, Materiel materiel, Salarie intervenant, BonDeTravail bonOrigine) {
         if (date == null || type == null || materiel == null || intervenant == null) {
             throw new IllegalArgumentException("La date, le type, le matériel et l'intervenant sont obligatoires");
         }
         if (dureeHeures == null || dureeHeures.signum() <= 0) {
             throw new IllegalArgumentException("La durée doit être positive");
         }
-        if (type == TypeIntervention.REPARATION_CASSE) {
+        if (type == TypeIntervention.REPARATION_CASSE && bonOrigine == null) {
             throw new IllegalArgumentException(
-                    "Une réparation après casse doit indiquer son bon de travail d'origine (disponible avec F08)");
+                    "Une réparation après casse doit indiquer son bon de travail d'origine");
         }
         if (type != TypeIntervention.REPARATION_CASSE && bonOrigine != null) {
             throw new IllegalArgumentException("Seule une réparation après casse a un bon de travail d'origine");
@@ -103,7 +108,8 @@ public class Intervention {
         this.description = description;
         this.materiel = materiel;
         this.intervenant = intervenant;
-        materiel.enregistrer(this);   // garde Materiel.interventions à jour (coutEntretien)
+        this.bonOrigine = bonOrigine;
+        materiel.enregistrer(this);
     }
 
     public void appliquerFranchise(BigDecimal montant) {
