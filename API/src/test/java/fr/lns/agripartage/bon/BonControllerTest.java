@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import fr.lns.agripartage.categorie.UniteFacturation;
 import fr.lns.agripartage.commun.RessourceIntrouvableException;
+import fr.lns.agripartage.securite.SecurityConfig;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -19,11 +20,15 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(BonController.class)
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "GESTION")
 class BonControllerTest {
 
     private static final BonDetail BON_0412 = new BonDetail(1L, "0412", LocalDate.of(2026, 8, 14),

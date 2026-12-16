@@ -6,6 +6,7 @@ import fr.lns.agripartage.materiel.Materiel;
 import fr.lns.agripartage.materiel.MaterielRepository;
 import fr.lns.agripartage.quota.QuotaAnnuelRepository;
 import fr.lns.agripartage.commun.RessourceIntrouvableException;
+import fr.lns.agripartage.securite.Acces;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -19,13 +20,16 @@ public class ReservationService {
     private final MaterielRepository materiels;
     private final AgriculteurRepository agriculteurs;
     private final QuotaAnnuelRepository quotas;
+    private final Acces acces;
 
     public ReservationService(ReservationRepository reservations, MaterielRepository materiels,
-                              AgriculteurRepository agriculteurs, QuotaAnnuelRepository quotas) {
+                              AgriculteurRepository agriculteurs, QuotaAnnuelRepository quotas,
+                              Acces acces) {
         this.reservations = reservations;
         this.materiels = materiels;
         this.agriculteurs = agriculteurs;
         this.quotas = quotas;
+        this.acces = acces;
     }
 
     /** Planning trié par début ; chaque filtre est facultatif. */
@@ -49,6 +53,7 @@ public class ReservationService {
                 .orElseThrow(() -> new RessourceIntrouvableException("Matériel", demande.materielId()));
         Agriculteur demandeur = agriculteurs.findById(demande.demandeurId())
                 .orElseThrow(() -> new RessourceIntrouvableException("Agriculteur", demande.demandeurId()));
+        acces.exigerSoiMeme(demandeur, "Vous ne pouvez réserver que pour vous-même");
         Reservation reservation = new Reservation(materiel, demandeur, demande.debut(), demande.fin());
         return ReservationDto.depuis(reservations.save(reservation));
     }
@@ -59,6 +64,7 @@ public class ReservationService {
         // 1. Verrou : une autre confirmation sur ce matériel attend la fin de notre transaction.
         Materiel materiel = materiels.findByIdPourMiseAJour(r.getMateriel().getId())
                 .orElseThrow(() -> new RessourceIntrouvableException("Matériel", r.getMateriel().getId()));
+        acces.exigerCetAgriculteur(materiel.getResponsable(), "Vous n'êtes pas responsable de ce matériel");
         // 2. Les réservations confirmées qui chevauchent (calculé par la base).
         List<Reservation> conflits = reservations.chevauchements(materiel,
                 StatutReservation.CONFIRMEE, r.getId(), r.getDebut(), r.getFin());
@@ -72,6 +78,7 @@ public class ReservationService {
 
     public ReservationDto annuler(Long id) {
         Reservation r = charger(id);
+        acces.exigerSoiMeme(r.getDemandeur(), "Vous ne pouvez annuler que vos propres réservations");
         r.annuler();   // entité managée : enregistrée en fin de transaction
         return ReservationDto.depuis(r);
     }
