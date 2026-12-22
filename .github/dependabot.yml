@@ -14,6 +14,17 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies"]
+    # Une seule PR pour toutes les petites mises à jour (next et eslint-config-next vont ensemble, par exemple)
+    groups:
+      web:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Les types suivent la version de Node.js utilisée (24), pas la dernière parue
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint n'accepte pas encore TypeScript 6.1 et plus : à retirer quand ce sera le cas
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
 
   # Actions utilisées par les workflows (.github/workflows/)
   - package-ecosystem: "github-actions"
