@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 /** Une entrée par écran ; chacun ajoute la sienne quand il livre sa fiche. */
-const LIENS: { href: string; libelle: string }[] = []
+const LIENS: { href: string; libelle: string }[] = [{ href: '/exploitations', libelle: 'Exploitations' }]
 
 export function Navigation() {
   return (
